@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SKY RUSH 2.0</title>
+<style>
+
+* {
+ box-sizing:border-box;
+}
+
+html,body {
+ width:100%;
+ height:100%;
+ margin:0;
+ padding:0;
+ background:#080b18;
+ color:white;
+ font-family:Arial,sans-serif;
+ overflow:hidden;
+ overscroll-behavior:none;
+}
+
+body {
+ min-height:100dvh;
+}
+
+#app {
+ width:100%;
+ min-height:100vh;
+ min-height:100dvh;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:12px;
+ background:
+ radial-gradient(ellipse at top,#202c57,#080b18 75%);
+}
+
+.panel {
+ width:min(94vw,650px);
+ max-height:94dvh;
+ overflow-y:auto;
+ padding:25px;
+ background:#111a31;
+ border:1px solid #34466d;
+ border-radius:22px;
+ text-align:center;
+ box-shadow:0 20px 80px #0009;
+}
+
+h1 {
+ font-size:clamp(38px,9vw,75px);
+ margin:5px;
+ letter-spacing:5px;
+ background:linear-gradient(90deg,#43e9ff,#9d75ff,#ff63c3);
+ color:transparent;
+ background-clip:text;
+}
+
+.sub {
+ color:#a9b9d8;
+ margin:15px;
+}
+
+button {
+ background:linear-gradient(100deg,#327aff,#9259ff);
+ color:white;
+ border:0;
+ border-radius:12px;
+ padding:15px;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+ transition:.2s;
+ touch-action:manipulation;
+}
+
+button:hover {
+ filter:brightness(1.2);
+ transform:scale(1.02);
+}
+
+button:active {
+ transform:scale(.96);
+}
+
+.modes {
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+
+#game {
+ display:none;
+ position:relative;
+ width:min(100%,900px);
+ margin:auto;
+}
+
+canvas {
+ display:block;
+ width:100%;
+ height:auto;
+ aspect-ratio:900 / 650;
+ background:#101a35;
+ border:1px solid #42557e;
+ border-radius:14px;
+ touch-action:none;
+ user-select:none;
+ -webkit-user-select:none;
+}
+
+#hud {
+ position:absolute;
+ top:10px;
+ left:10px;
+ right:10px;
+ display:flex;
+ justify-content:space-between;
+ gap:5px;
+ flex-wrap:wrap;
+ pointer-events:none;
+}
+
+.stat {
+ background:#10172de8;
+ padding:8px 11px;
+ border:1px solid #6277a0;
+ border-radius:9px;
+ font-size:13px;
+ font-weight:bold;
+}
+
+#bottom {
+ position:absolute;
+ bottom:10px;
+ left:10px;
+ right:10px;
+ display:flex;
+ justify-content:space-between;
+ pointer-events:none;
+}
+
+#end {
+ display:none;
+}
+
+#end h2 {
+ color:#ff709b;
+ font-size:32px;
+}
+
+small {
+ color:#a7b6d2;
+ line-height:2;
+}
+
+#records {
+ text-align:left;
+ background:#0b1429;
+ border-radius:12px;
+ padding:12px;
+ margin-top:16px;
+}
+
+#records p {
+ margin:7px;
+}
+
+/* WYBÓR POSTACI */
+
+.character-grid {
+ display:grid;
+ grid-template-columns:repeat(5,minmax(0,1fr));
+ gap:10px;
+ margin:22px 0;
+ max-height:350px;
+ overflow-y:auto;
+ padding:6px;
+ scrollbar-width:thin;
+ scrollbar-color:#43e9ff #10172d;
+}
+
+.character {
+ min-width:0;
+ padding:12px 4px;
+ border:2px solid #354768;
+ border-radius:15px;
+ background:#0b1429;
+ cursor:pointer;
+ transition:.2s;
+}
+
+.character.active {
+ border-color:#43e9ff;
+ background:#20345c;
+ box-shadow:0 0 20px #43e9ff66;
+}
+
+.character .avatar {
+ font-size:42px;
+ display:block;
+ margin-bottom:8px;
+}
+
+.character small {
+ display:block;
+ font-size:11px;
+}
+
+/* STEROWANIE MOBILNE */
+
+#mobileControls {
+ display:none;
+ position:absolute;
+ left:8px;
+ right:8px;
+ top:55px;
+ justify-content:center;
+ gap:8px;
+ pointer-events:auto;
+ z-index:5;
+}
+
+#mobileControls button {
+ padding:10px;
+ font-size:11px;
+ border-radius:10px;
+}
+
+/* TABLET */
+
+@media(min-width:501px) and (max-width:900px) {
+ .panel {
+  width:96vw;
+  padding:20px;
+ }
+
+ .character-grid {
+  grid-template-columns:repeat(4,1fr);
+ }
+
+ #game {
+  width:100%;
+ }
+}
+
+/* TELEFON */
+
+@media(max-width:500px) {
+
+ #app {
+  padding:5px;
+  align-items:center;
+ }
+
+ .panel {
+  width:100%;
+  max-height:96dvh;
+  padding:15px;
+  border-radius:16px;
+ }
+
+ h1 {
+  font-size:40px;
+  letter-spacing:3px;
+ }
+
+ .sub {
+  font-size:12px;
+ }
+
+ .modes {
+  gap:8px;
+ }
+
+ .modes button {
+  padding:13px 5px;
+  font-size:13px;
+ }
+
+ .character-grid {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:7px;
+  max-height:38dvh;
+  margin:12px 0;
+ }
+
+ .character {
+  padding:9px 3px;
+  border-radius:12px;
+ }
+
+ .character .avatar {
+  font-size:34px;
+ }
+
+ .character b {
+  font-size:12px;
+ }
+
+ .character small {
+  font-size:9px;
+ }
+
+ #game {
+  width:100%;
+ }
+
+ canvas {
+  width:100%;
+  border-radius:8px;
+ }
+
+ #hud {
+  top:5px;
+  left:5px;
+  right:5px;
+  gap:4px;
+ }
+
+ .stat {
+  font-size:10px;
+  padding:5px 6px;
+ }
+
+ #bottom {
+  bottom:5px;
+  left:5px;
+  right:5px;
+ }
+
+ #bottom .stat {
+  font-size:9px;
+  padding:5px;
+ }
+
+ #mobileControls {
+  display:flex;
+ }
+
+ #end h2 {
+  font-size:26px;
+ }
+
+ #records {
+  padding:9px;
+ }
+}
+
+/* MAŁE TELEFONY */
+
+@media(max-width:360px) {
+ h1 {
+  font-size:34px;
+ }
+
+ .character-grid {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+ }
+
+ .character .avatar {
+  font-size:30px;
+ }
+
+ #hud .stat {
+  font-size:9px;
+  padding:4px;
+ }
+
+ #mobileControls button {
+  font-size:10px;
+  padding:8px;
+ }
+}
+
+/* TELEFON W POZIOMIE */
+
+@media(max-height:500px) and (orientation:landscape) {
+ #app {
+  padding:3px;
+ }
+
+ #game {
+  width:min(100vw,900px);
+ }
+
+ canvas {
+  max-height:88dvh;
+  width:auto;
+  max-width:100%;
+  margin:auto;
+ }
+
+ .panel {
+  max-height:96dvh;
+ }
+
+ .character-grid {
+  max-height:30dvh;
+ }
+
+ #mobileControls {
+  top:45px;
+ }
+}
+
+
+#pauseButton{
+ position:absolute;
+ top:52px;
+ right:10px;
+ z-index:10;
+ padding:9px 13px;
+ font-size:12px;
+ pointer-events:auto;
+}
+
+#pauseScreen{
+ display:none;
+ position:absolute;
+ inset:0;
+ z-index:20;
+ background:#050918dd;
+ align-items:center;
+ justify-content:center;
+ border-radius:14px;
+ backdrop-filter:blur(8px);
+}
+
+.pausePanel{
+ width:min(85%,380px);
+ padding:25px;
+ background:#111a31;
+ border:1px solid #43e9ff;
+ border-radius:20px;
+ text-align:center;
+ box-shadow:0 0 35px #43e9ff44;
+}
+
+.pausePanel h1{
+ font-size:42px;
+}
+
+.pausePanel p{
+ color:#a9b9d8;
+ margin:20px;
+}
+
+.pausePanel button{
+ display:block;
+ width:100%;
+ margin:12px 0;
+}
+
+@media(max-width:500px){
+ #pauseButton{
+  top:48px;
+  right:5px;
+  padding:7px 9px;
+  font-size:10px;
+ }
+
+ .pausePanel{
+  padding:18px;
+ }
+
+ .pausePanel h1{
+  font-size:35px;
+ }
+}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="panel" id="menu">
+<h1>SKY RUSH</h1>
+<div class="sub">VERSION 2.0 • ARCADE SURVIVAL</div>
+<h3>WYBIERZ LICZBĘ GRACZY</h3>
+<div class="modes">
+<button onclick="start(1)">👤 1 GRACZ</button>
+<button onclick="start(2)">👥 2 GRACZY</button>
+<button onclick="start(3)">👥 3 GRACZY</button>
+<button onclick="start(4)">👥 4 GRACZY</button>
+</div>
+<div id="records">
+<h3>🏆 TABLICA REKORDÓW</h3>
+<p id="best">Najlepszy wynik: 0</p>
+<p id="coinsBest">Zebrane monety: 0</p>
+</div>
+<p>❤️ 3 ŻYCIA • 🟡 MONETY • 🚀 DOUBLE JUMP</p>
+<small>Wspinaj się jak najwyżej!</small>
+</div>
+
+<div class="panel" id="end">
+<h1>SKY RUSH</h1>
+<h2>KONIEC GRY!</h2>
+<h3 id="winner"></h3>
+<p id="finalScore"></p>
+<p id="newRecord"></p>
+<button onclick="start(count)">GRAJ PONOWNIE</button>
+<br><br>
+<button onclick="menu()" style="background:#344363">MENU</button>
+</div>
+
+<div class="panel" id="characterScreen" style="display:none">
+  <h1 style="font-size:48px">WYBIERZ BOHATERA</h1>
+  <p id="selectPlayer">GRACZ 1</p>
+  <div id="characterGrid" class="character-grid"></div>
+  <h2 id="selectedName">NEON</h2>
+  <p id="selectedDesc">Szybki i energiczny bohater</p>
+  <p id="readyStatus">Wybierz postać!</p>
+  <button id="readyButton" onclick="readyPlayer()">GOTOWY ✓</button>
+  <button onclick="previousPlayer()" style="background:#344363">POPRZEDNI GRACZ</button>
+  <button onclick="menu()" style="background:#344363">MENU</button>
+</div>
+
+<div id="game">
+<div id="hud">
+<div class="stat" id="score">PUNKTY: 0</div>
+<div class="stat" id="coins">🟡 0</div>
+<div class="stat" id="lives">❤️ 3</div>
+<div class="stat" id="height">0 m</div>
+</div>
+<button id="pauseButton" onclick="pauseGame()">
+ ⏸ PAUZA
+</button>
+<canvas id="canvas" width="900" height="650"></canvas>
+
+<div id="mobileControls">
+ <button onclick="enableTilt()">📱 WŁĄCZ CZUJNIK</button>
+ <button onclick="calibrateTilt()">🎯 KALIBRUJ</button>
+</div>
+
+<div id="bottom">
+<div class="stat">2 SKOKI MAX • ← → RUCH</div>
+<div class="stat" id="level">POZIOM 1</div>
+</div>
+
+<div id="pauseScreen">
+ <div class="pausePanel">
+  <h1>PAUZA</h1>
+  <p>⏸ GRA ZATRZYMANA</p>
+  <button onclick="resumeGame()">▶ WZNÓW</button>
+  <button onclick="restartGame()">🔄 OD NOWA</button>
+  <button onclick="menu()">🏠 MENU</button>
+ </div>
+</div>
+
+</div>
+</div>
+
+<script>
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+const W=900,H=650;
+
+const controls=[
+ {left:"a",right:"d",jump:"w"},
+ {left:"arrowleft",right:"arrowright",jump:"arrowup"},
+ {left:"j",right:"l",jump:"i"},
+ {left:"f",right:"h",jump:"t"}
+];
+const colors=["#36e8ff","#ff5f91","#a77bff","#ffe35b"];
+const names=["Zwykła","Ruchoma","Rozpadająca","Pułapka","Sprężynowa"];
+
+let players=[],platforms=[],coinsList=[],particles=[];
+let keys={},camera=0,highest=0,count=1;
+let score=0,coins=0,frame=0,level=1,playing=false;
+let animation,record=0,newRecord=false;
+
+
+// Sterowanie telefonem
+let tiltAxis=0;
+let tiltCenter=0;
+let tiltEnabled=false;
+let tiltPermission=false;
+
+function handleOrientation(event){
+ if(event.gamma===null)return;
+
+ if(!tiltPermission)return;
+
+ let difference=event.gamma-tiltCenter;
+
+ if(Math.abs(difference)<4){
+  tiltAxis=0;
+ }else{
+  tiltAxis=Math.max(-1,Math.min(1,difference/25));
+ }
+}
+
+function enableTilt(){
+ if(!window.DeviceOrientationEvent){
+  alert("Twój telefon nie obsługuje czujnika ruchu.");
+  return;
+ }
+
+ function activate(){
+  tiltPermission=true;
+  tiltEnabled=true;
+  window.addEventListener(
+   "deviceorientation",
+   handleOrientation
+  );
+  alert("Sterowanie przechyleniem włączone!");
+ }
+
+ if(typeof DeviceOrientationEvent.requestPermission==="function"){
+  DeviceOrientationEvent.requestPermission()
+   .then(response=>{
+    if(response==="granted"){
+     activate();
+    }else{
+     alert("Brak zgody na czujnik ruchu.");
+    }
+   })
+   .catch(()=>alert("Nie udało się włączyć czujnika."));
+ }else{
+  activate();
+ }
+}
+
+function calibrateTilt(){
+ tiltCenter=0;
+ tiltAxis=0;
+ alert("Kalibracja! Trzymaj telefon prosto.");
+}
+
+const characters = [
+ {name:"NEON",avatar:"🤖",color:"#36e8ff",desc:"Cybernetyczny wojownik"},
+ {name:"BLAZE",avatar:"🔥",color:"#ff5f68",desc:"Ognisty bohater"},
+ {name:"SHADOW",avatar:"👾",color:"#a77bff",desc:"Tajemniczy kosmita"},
+ {name:"GOLD",avatar:"👑",color:"#ffe35b",desc:"Złoty mistrz skoków"},
+ {name:"LIME",avatar:"🦖",color:"#7dff36",desc:"Zielony wojownik"},
+ {name:"OCEAN",avatar:"🌊",color:"#168cff",desc:"Władca oceanu"},
+ {name:"PINK",avatar:"💗",color:"#ff4fc3",desc:"Różowa błyskawica"},
+ {name:"PURPLE",avatar:"🔮",color:"#9b30ff",desc:"Magiczna moc"},
+ {name:"FROST",avatar:"❄️",color:"#b9f5ff",desc:"Lodowy bohater"},
+ {name:"LAVA",avatar:"🌋",color:"#ff7b24",desc:"Gorąca lawa"},
+ {name:"MINT",avatar:"🍀",color:"#42ffc2",desc:"Miętowy wojownik"},
+ {name:"RUBY",avatar:"💎",color:"#e60045",desc:"Rubinowa moc"},
+ {name:"CYBER",avatar:"🛸",color:"#00ff99",desc:"Cybernetyczny kosmita"},
+ {name:"GHOST",avatar:"👻",color:"#eeeeff",desc:"Duchowy bohater"},
+ {name:"SUN",avatar:"☀️",color:"#ffcc00",desc:"Moc słońca"},
+ {name:"ICE",avatar:"🧊",color:"#72dfff",desc:"Mroźna energia"},
+ {name:"TOXIC",avatar:"☢️",color:"#b5ff00",desc:"Toksyczna moc"},
+ {name:"MAGIC",avatar:"🧙",color:"#cc66ff",desc:"Magiczny czarodziej"},
+ {name:"BLOOD",avatar:"🩸",color:"#990022",desc:"Mroczny wojownik"},
+ {name:"SKY",avatar:"☁️",color:"#80caff",desc:"Władca nieba"},
+ {name:"LASER",avatar:"🔴",color:"#ff003c",desc:"Laserowa energia"},
+ {name:"DIAMOND",avatar:"💠",color:"#00e5d4",desc:"Diamentowa zbroja"},
+ {name:"NINJA",avatar:"🥷",color:"#333333",desc:"Cichy wojownik"},
+ {name:"ROBOT",avatar:"🤖",color:"#a0a0a0",desc:"Metalowy robot"},
+ {name:"RAINBOW",avatar:"🌈",color:"#ff80ab",desc:"Tęczowy bohater"},
+ {name:"GALAXY",avatar:"🌌",color:"#5b42ff",desc:"Moc galaktyki"},
+ {name:"PEACH",avatar:"🍑",color:"#ffad85",desc:"Brzoskwiniowy bohater"},
+ {name:"TURBO",avatar:"⚡",color:"#faff00",desc:"Superszybki wojownik"},
+ {name:"CORAL",avatar:"🪸",color:"#ff786b",desc:"Koralowa moc"},
+ {name:"EMERALD",avatar:"💚",color:"#00a86b",desc:"Szmaragdowy mistrz"}
+];
+
+let selections=[0,0,0,0];
+let ready=[false,false,false,false];
+let choosingPlayer=0;
+
+function getData(key){
+ try{return Number(localStorage.getItem(key))||0}catch(e){return 0}
+}
+function saveData(key,value){
+ try{localStorage.setItem(key,value)}catch(e){}
+}
+function updateRecords(){
+ document.getElementById("best").textContent=
+ "Najlepszy wynik: "+getData("skyBest");
+ document.getElementById("coinsBest").textContent=
+ "Łącznie zebrane monety: "+getData("skyCoins");
+}
+function menu(){
+ playing=false;
+ cancelAnimationFrame(animation);
+ document.getElementById("menu").style.display="block";
+ document.getElementById("end").style.display="none";
+ document.getElementById("game").style.display="none";
+ document.getElementById("characterScreen").style.display="none";
+ document.getElementById("pauseScreen").style.display="none";
+ updateRecords();
+}
+
+function start(playerCount){
+ count=playerCount;
+ selections=[0,0,0,0];
+ ready=[false,false,false,false];
+ choosingPlayer=0;
+
+ document.getElementById("menu").style.display="none";
+ document.getElementById("end").style.display="none";
+ document.getElementById("game").style.display="none";
+ document.getElementById("characterScreen").style.display="block";
+
+ showCharacters();
+}
+
+function beginGame(){
+
+ players=[];
+ platforms=[];
+ coinsList=[];
+ particles=[];
+
+ camera=0;
+ highest=0;
+ score=0;
+ coins=0;
+ frame=0;
+ level=1;
+
+ for(let i=0;i<count;i++){
+
+  players.push({
+   id:i,
+   x:150+i*180,
+   y:500,
+   vx:0,
+   vy:0,
+   jumps:0,
+   lives:3,
+   alive:true,
+   color:characters[selections[i]].color,
+   character:characters[selections[i]].name
+  });
+
+  platforms.push({
+   x:100+i*180,
+   y:560,
+   w:110,
+   h:14,
+   type:0,
+   v:0,
+   used:false,
+   broken:false,
+   timer:0
+  });
+ }
+
+ let top=560;
+
+ while(top> -300){
+  top-=100;
+  addPlatform(top);
+ }
+
+ document.getElementById("menu").style.display="none";
+ document.getElementById("end").style.display="none";
+ document.getElementById("characterScreen").style.display="none";
+ document.getElementById("game").style.display="block";
+
+ playing=true;
+ loop();
+}
+
+function showCharacters(){
+ const grid=document.getElementById("characterGrid");
+ const c=characters[selections[choosingPlayer]];
+
+ document.getElementById("selectPlayer").textContent=
+ "GRACZ "+(choosingPlayer+1);
+
+ document.getElementById("selectedName").textContent=c.name;
+ document.getElementById("selectedDesc").textContent=c.desc;
+
+ document.getElementById("readyStatus").textContent=
+ ready[choosingPlayer]?"✓ GRACZ GOTOWY":"WYBIERZ SWOJĄ POSTAĆ";
+
+ document.getElementById("readyButton").textContent=
+ ready[choosingPlayer]?"ZMIENIAM WYBÓR":"GOTOWY ✓";
+
+ grid.innerHTML="";
+
+ characters.forEach((character,i)=>{
+  const div=document.createElement("div");
+  div.className="character"+
+   (selections[choosingPlayer]===i?" active":"");
+
+  div.innerHTML=`
+   <span class="avatar">${character.avatar}</span>
+   <b>${character.name}</b>
+   <small style="color:${character.color}">● WYBIERZ</small>
+  `;
+
+  div.onclick=()=>{
+   if(ready[choosingPlayer])return;
+   selections[choosingPlayer]=i;
+   showCharacters();
+  };
+
+  grid.appendChild(div);
+ });
+
+}
+
+function readyPlayer(){
+ if(ready[choosingPlayer]){
+  ready[choosingPlayer]=false;
+  showCharacters();
+  return;
+ }
+
+ ready[choosingPlayer]=true;
+
+ if(choosingPlayer<count-1){
+  choosingPlayer++;
+  showCharacters();
+ }else{
+  beginGame();
+ }
+}
+
+function previousPlayer(){
+ if(choosingPlayer>0){
+  choosingPlayer--;
+  showCharacters();
+ }
+}
+
+function addPlatform(y){
+ let r=Math.random();
+ let type=r<.43?0:r<.59?1:r<.75?2:r<.88?3:4;
+ let w=type===4?95:100+Math.random()*65;
+ let a={
+ x:Math.random()*(W-w-30)+15,
+ y,w,h:14,type,
+ v:type===1?(Math.random()<.5?1.6:-1.6):0,
+ used:false,broken:false,timer:0
+ };
+ platforms.push(a);
+ if(Math.random()<.72){
+ coinsList.push({
+ x:a.x+w/2+(Math.random()-.5)*35,
+ y:y-35,r:10,taken:false
+ });
+ }
+}
+
+function jump(p){
+ if(!p.alive||p.jumps>=2)return;
+ p.vy=p.jumps===0?-12.5:-11.5;
+ p.jumps++;
+ burst(p.x,p.y,p.color,3);
+}
+
+function burst(x,y,color,amount=9){
+ for(let i=0;i<amount;i++){
+ particles.push({
+ x,y:y-camera,color,
+ vx:(Math.random()-.5)*7,
+ vy:(Math.random()-.5)*7,life:25
+ });
+ }
+}
+
+function loseLife(p){
+ if(!p.alive)return;
+ p.lives--;
+ burst(p.x,p.y,"#ff315b",18);
+ if(p.lives<=0){
+  p.alive=false;
+  return;
+ }
+ // Bezpieczne odrodzenie na nowej platformie
+ p.x=100+Math.random()*700;
+ p.y=camera+H-115;
+ p.vx=0;p.vy=0;p.jumps=0;
+ platforms.push({
+  x:p.x-55,y:p.y+23,w:110,h:14,
+  type:0,v:0,used:false,broken:false,timer:0
+ });
+}
+
+function update(){
+ frame++;
+ level=1+Math.floor(frame/1500);
+
+ for(const p of players){
+  if(!p.alive)continue;
+  const c=controls[p.id];
+  if(keys[c.left])p.vx-=.7;
+  if(keys[c.right])p.vx+=.7;
+
+  if(p.id===0 && tiltEnabled){
+   p.vx+=tiltAxis*1.1;
+  }
+  p.vx=Math.max(-7,Math.min(7,p.vx*.84));
+  p.x+=p.vx;
+  p.y+=p.vy;
+  p.vy+=.48;
+  if(p.x<0)p.x=W;
+  if(p.x>W)p.x=0;
+
+  // Kolizje od góry
+  if(p.vy>0){
+   for(const a of platforms){
+    if(a.broken)continue;
+    if(p.x+17>a.x&&p.x-17<a.x+a.w&&
+       p.y+20>=a.y&&p.y+20-p.vy<=a.y+5){
+      if(a.type===3){
+       loseLife(p);
+       break;
+      }
+      p.y=a.y-20;
+      p.jumps=0;
+      if(a.type===4){
+       p.vy=-19;
+       p.jumps=1;
+      }else{
+       p.vy=-12.5;
+      }
+      if(a.type===2){
+       a.broken=true;
+       a.timer=25;
+      }
+      burst(p.x,p.y,p.color,5);
+      break;
+    }
+   }
+  }
+
+  // Zbieranie monet
+  for(const c of coinsList){
+   if(c.taken)continue;
+   if(Math.hypot(p.x-c.x,p.y-c.y)<30){
+    c.taken=true;
+    coins++;
+    score+=50;
+    burst(c.x,c.y,"#ffd94a",12);
+   }
+  }
+
+  if(p.alive&&p.y-camera>H-35)loseLife(p);
+  if(p.alive)highest=Math.max(highest,500-p.y);
+ }
+
+ // Platformy ruchome i rozpadające się
+ for(const a of platforms){
+  if(a.type===1&&!a.broken){
+   a.x+=a.v;
+   if(a.x<0||a.x+a.w>W)a.v*=-1;
+  }
+  if(a.type===2&&a.broken){
+   a.timer--;
+  }
+ }
+ platforms=platforms.filter(a=>!a.broken||a.timer>0);
+
+ // Kamera
+ let alive=players.filter(p=>p.alive);
+ if(!alive.length){finish();return;}
+ let best=Math.min(...alive.map(p=>p.y));
+ if(best<camera+H*.55)camera=best-H*.55;
+
+ // Generowanie świata
+ let top=platforms.length?Math.min(...platforms.map(a=>a.y)):camera;
+ while(top>camera-250){
+  top-=85+Math.random()*40;
+  addPlatform(top);
+ }
+ platforms=platforms.filter(a=>a.y<camera+H+100);
+ coinsList=coinsList.filter(c=>!c.taken&&c.y<camera+H+100);
+
+ for(const b of particles){
+  b.x+=b.vx;b.y+=b.vy;b.life--;
+ }
+ particles=particles.filter(b=>b.life>0);
+
+ score=Math.max(score,Math.floor(highest/10));
+}
+
+function round(x,y,w,h,r){
+ ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
+}
+
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ let grad=ctx.createLinearGradient(0,0,0,H);
+ grad.addColorStop(0,"#101a3c");
+ grad.addColorStop(1,"#17102c");
+ ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+
+ // Gwiazdy
+ for(let i=0;i<85;i++){
+  let x=(i*127)%W;
+  let y=((i*91-camera*.2)%H+H)%H;
+  ctx.fillStyle="#ffffff55";
+  ctx.fillRect(x,y,2,2);
+ }
+
+ // Platformy
+ for(const a of platforms){
+  let y=a.y-camera;
+  if(y<-30||y>H+30)continue;
+  let color=["#43e6ff","#ffb83d","#ae79ff","#ff3f63","#ff5ad8"][a.type];
+  ctx.fillStyle=color;
+  ctx.shadowBlur=15;ctx.shadowColor=color;
+  round(a.x,y,a.w,a.h,6);
+  ctx.shadowBlur=0;
+  ctx.fillStyle="#ffffff66";
+  ctx.fillRect(a.x+8,y+3,a.w-16,2);
+  if(a.type===3){
+   ctx.fillStyle="#fff";
+   ctx.font="bold 14px Arial";
+   ctx.textAlign="center";
+   ctx.fillText("⚠",a.x+a.w/2,y-5);
+  }
+  if(a.type===4){
+   ctx.fillStyle="#fff";
+   ctx.font="bold 13px Arial";
+   ctx.textAlign="center";
+   ctx.fillText("↑",a.x+a.w/2,y-3);
+  }
+  if(a.type===2){
+   ctx.strokeStyle="#fff9";
+   ctx.beginPath();ctx.moveTo(a.x+a.w*.35,y);
+   ctx.lineTo(a.x+a.w*.48,y+8);
+   ctx.lineTo(a.x+a.w*.65,y+2);
+   ctx.stroke();
+  }
+ }
+
+ // Monety
+ for(const c of coinsList){
+  if(c.taken)continue;
+  let y=c.y-camera;
+  if(y<-20||y>H+20)continue;
+  ctx.fillStyle="#ffd447";
+  ctx.shadowBlur=15;ctx.shadowColor="#ffba25";
+  ctx.beginPath();ctx.arc(c.x,y,c.r,0,Math.PI*2);ctx.fill();
+  ctx.shadowBlur=0;
+  ctx.fillStyle="#fff4a8";
+  ctx.beginPath();ctx.arc(c.x-3,y-3,3,0,7);ctx.fill();
+ }
+
+ // Gracze
+ for(const p of players){
+  if(!p.alive)continue;
+  let y=p.y-camera;
+  ctx.shadowBlur=20;ctx.shadowColor=p.color;
+  ctx.fillStyle=p.color;
+  round(p.x-16,y-18,32,38,9);
+  ctx.shadowBlur=0;
+  ctx.fillStyle="#14203a";
+  ctx.beginPath();
+  ctx.arc(p.x-6,y-5,3,0,7);
+  ctx.arc(p.x+7,y-5,3,0,7);
+  ctx.fill();
+  ctx.fillStyle="#fff";
+  ctx.font="bold 12px Arial";
+  ctx.textAlign="center";
+  ctx.fillText("P"+(p.id+1),p.x,y-27);
+  // Wskaźnik skoków
+  for(let i=0;i<2;i++){
+   ctx.fillStyle=i<p.jumps?"#64718a":p.color;
+   ctx.fillRect(p.x-13+i*15,y+25,11,4);
+  }
+ }
+
+ // Efekty
+ for(const b of particles){
+  ctx.globalAlpha=b.life/25;
+  ctx.fillStyle=b.color;
+  ctx.fillRect(b.x,b.y,5,5);
+ }
+ ctx.globalAlpha=1;
+
+ // Strefa przegranej
+ ctx.fillStyle="#ff315b";
+ ctx.globalAlpha=.16;
+ ctx.fillRect(0,H-30,W,30);
+ ctx.globalAlpha=1;
+ ctx.fillRect(0,H-30,W,3);
+
+ document.getElementById("score").textContent="PUNKTY: "+score;
+ document.getElementById("coins").textContent="🟡 "+coins;
+ document.getElementById("height").textContent=
+ Math.max(0,Math.floor(highest/10))+" m";
+ document.getElementById("lives").textContent=
+ players.map((p,i)=>"P"+(i+1)+" "+ "❤️".repeat(p.lives)+"🖤".repeat(3-p.lives)).join(" ");
+ document.getElementById("level").textContent="POZIOM "+level;
+}
+
+function finish(){
+ playing=false;
+ cancelAnimationFrame(animation);
+ let survivors=players.filter(p=>p.alive);
+ let winner=survivors.length?
+ "Wygrywa gracz "+(survivors.sort((a,b)=>a.lives-b.lives)[0].id+1):
+ "Wszyscy odpadli!";
+ let old=getData("skyBest");
+ newRecord=score>old;
+ if(newRecord)saveData("skyBest",score);
+ saveData("skyCoins",getData("skyCoins")+coins);
+ record=getData("skyBest");
+
+ document.getElementById("winner").textContent=
+ count===1?"Spróbuj pobić swój rekord!":winner;
+ document.getElementById("finalScore").textContent=
+ "Wynik: "+score+" punktów | Monety: "+coins+
+ " | Wysokość: "+Math.max(0,Math.floor(highest/10))+" m";
+ document.getElementById("newRecord").textContent=
+ newRecord?"🏆 NOWY REKORD!":"Najlepszy wynik: "+record;
+ document.getElementById("game").style.display="none";
+ document.getElementById("end").style.display="block";
+ updateRecords();
+}
+
+
+let paused=false;
+
+function pauseGame(){
+ if(!playing || paused)return;
+
+ paused=true;
+ keys={};
+
+ document.getElementById("pauseScreen").style.display="flex";
+ document.getElementById("pauseButton").textContent="▶ WZNÓW";
+}
+
+function resumeGame(){
+ if(!playing || !paused)return;
+
+ paused=false;
+
+ document.getElementById("pauseScreen").style.display="none";
+ document.getElementById("pauseButton").textContent="⏸ PAUZA";
+
+ loop();
+}
+
+function restartGame(){
+ paused=false;
+
+ document.getElementById("pauseScreen").style.display="none";
+
+ beginGame();
+}
+
+function loop(){
+ if(!playing || paused)return;
+
+ update();
+ draw();
+
+ if(playing && !paused){
+  animation=requestAnimationFrame(loop);
+ }
+}
+
+
+ // SKOK KLAWIATURĄ
+window.addEventListener("keydown",e=>{
+ let k=e.key.toLowerCase();
+
+ if(["arrowup","arrowleft","arrowright"," "].includes(k)){
+  e.preventDefault();
+ }
+
+ if(!keys[k]&&playing){
+  players.forEach(p=>{
+   if(p.alive&&controls[p.id].jump===k){
+    jump(p);
+   }
+  });
+ }
+
+ keys[k]=true;
+});
+
+window.addEventListener("keyup",e=>{
+ keys[e.key.toLowerCase()]=false;
+});
+
+window.addEventListener("blur",()=>{
+ keys={};
+});
+
+// SKOK DOTKNIĘCIEM EKRANU
+canvas.addEventListener("pointerdown",e=>{
+ if(!playing)return;
+
+ e.preventDefault();
+
+ if(players[0]&&players[0].alive){
+  jump(players[0]);
+ }
+});
+
+updateRecords();
+</script>
+</body>
+</html>
