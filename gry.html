@@ -892,15 +892,19 @@ small {
  }
 }
 
- /* Dopasowanie gry tylko na telewizorach */
-@media screen and (min-width: 1200px) and (min-height: 700px) {
+/* Dopasowanie planszy do telewizora 951 × 567 */
+@media screen and (min-width: 900px) and (max-width: 1100px)
+and (max-height: 650px) {
+  #app {
+    padding: 5px;
+  }
+
   #game {
-    width: min(100%, calc((100dvh - 30px) * 900 / 650));
-    max-height: calc(100dvh - 30px);
+    width: min(100%, calc((100dvh - 10px) * 900 / 650));
   }
 
   #game canvas {
-    max-height: calc(100dvh - 30px);
+    max-height: calc(100dvh - 10px);
   }
 }
 </style>
