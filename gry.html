@@ -1,0 +1,2712 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SKY RUSH</title>
+<style>
+
+* {
+ box-sizing:border-box;
+}
+
+html,body {
+ width:100%;
+ height:100%;
+ margin:0;
+ padding:0;
+ background:#080b18;
+ color:white;
+ font-family:Arial,sans-serif;
+ overflow:hidden;
+ overscroll-behavior:none;
+}
+
+body {
+ min-height:100dvh;
+}
+
+#app {
+ width:100%;
+ min-height:100vh;
+ min-height:100dvh;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:12px;
+ background:
+ radial-gradient(ellipse at top,#202c57,#080b18 75%);
+}
+
+.panel {
+ width:min(94vw,650px);
+ max-height:94dvh;
+ overflow-y:auto;
+ padding:25px;
+ background:#111a31;
+ border:1px solid #34466d;
+ border-radius:22px;
+ text-align:center;
+ box-shadow:0 20px 80px #0009;
+}
+
+h1 {
+ font-size:clamp(38px,9vw,75px);
+ margin:5px;
+ letter-spacing:5px;
+ background:linear-gradient(90deg,#43e9ff,#9d75ff,#ff63c3);
+ color:transparent;
+ background-clip:text;
+}
+
+.sub {
+ color:#a9b9d8;
+ margin:15px;
+}
+
+button {
+ background:linear-gradient(100deg,#327aff,#9259ff);
+ color:white;
+ border:0;
+ border-radius:12px;
+ padding:15px;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+ transition:.2s;
+ touch-action:manipulation;
+}
+
+button:hover {
+ filter:brightness(1.2);
+ transform:scale(1.02);
+}
+
+button:active {
+ transform:scale(.96);
+}
+
+.modes {
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+
+#game {
+ display:none;
+ position:relative;
+ width:min(100%,900px);
+ margin:auto;
+}
+
+canvas {
+ display:block;
+ width:100%;
+ height:auto;
+ aspect-ratio:900 / 650;
+ background:#101a35;
+ border:1px solid #42557e;
+ border-radius:14px;
+ touch-action:none;
+ user-select:none;
+ -webkit-user-select:none;
+}
+
+#hud {
+ position:absolute;
+ top:10px;
+ left:10px;
+ right:10px;
+ display:flex;
+ justify-content:space-between;
+ gap:5px;
+ flex-wrap:wrap;
+ pointer-events:none;
+}
+
+.stat {
+ background:#10172de8;
+ padding:8px 11px;
+ border:1px solid #6277a0;
+ border-radius:9px;
+ font-size:13px;
+ font-weight:bold;
+}
+
+#bottom {
+ position:absolute;
+ bottom:-35px;
+ left:10px;
+ right:10px;
+ display:flex;
+ justify-content:space-between;
+ pointer-events:none;
+}
+
+#end {
+ display:none;
+}
+
+#end h2 {
+ color:#ff709b;
+ font-size:32px;
+}
+
+small {
+ color:#a7b6d2;
+ line-height:2;
+}
+
+#records {
+ text-align:left;
+ background:#0b1429;
+ border-radius:12px;
+ padding:12px;
+ margin-top:16px;
+}
+
+#records p {
+ margin:7px;
+}
+
+/* WYBÓR POSTACI */
+
+.character-grid {
+ display:grid;
+ grid-template-columns:repeat(5,minmax(0,1fr));
+ gap:10px;
+ margin:22px 0;
+ max-height:350px;
+ overflow-y:auto;
+ padding:6px;
+ scrollbar-width:thin;
+ scrollbar-color:#43e9ff #10172d;
+}
+
+.character {
+ min-width:0;
+ padding:12px 4px;
+ border:2px solid #354768;
+ border-radius:15px;
+ background:#0b1429;
+ cursor:pointer;
+ transition:.2s;
+}
+
+.character.active {
+ border-color:#43e9ff;
+ background:#20345c;
+ box-shadow:0 0 20px #43e9ff66;
+}
+
+.character .avatar {
+ font-size:42px;
+ display:block;
+ margin-bottom:8px;
+}
+
+.character small {
+ display:block;
+ font-size:11px;
+}
+
+/* STEROWANIE MOBILNE */
+
+#mobileControls {
+ display:none;
+ position:absolute;
+ left:8px;
+ right:8px;
+ top:55px;
+ justify-content:center;
+ gap:8px;
+ pointer-events:auto;
+ z-index:5;
+}
+
+#mobileControls button {
+ padding:10px;
+ font-size:11px;
+ border-radius:10px;
+}
+
+/* TABLET */
+
+@media(min-width:501px) and (max-width:900px) {
+ .panel {
+  width:96vw;
+  padding:20px;
+ }
+
+ .character-grid {
+  grid-template-columns:repeat(4,1fr);
+ }
+
+ #game {
+  width:100%;
+ }
+}
+
+/* TELEFON */
+
+@media(max-width:500px) {
+
+ #app {
+  padding:5px;
+  align-items:center;
+ }
+
+ .panel {
+  width:100%;
+  max-height:100dvh;
+  padding:15px;
+  border-radius:0;
+ }
+
+ h1 {
+  font-size:40px;
+  letter-spacing:3px;
+ }
+
+ .sub {
+  font-size:12px;
+ }
+
+ .modes {
+  gap:8px;
+ }
+
+ .modes button {
+  padding:13px 5px;
+  font-size:13px;
+ }
+
+ .character-grid {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:7px;
+  max-height:38dvh;
+  margin:12px 0;
+ }
+
+ .character {
+  padding:9px 3px;
+  border-radius:12px;
+ }
+
+ .character .avatar {
+  font-size:34px;
+ }
+
+ .character b {
+  font-size:12px;
+ }
+
+ .character small {
+  font-size:9px;
+ }
+
+ #game {
+  width:100%;
+ }
+
+ canvas {
+  width:100%;
+  border-radius:8px;
+ }
+
+ #hud {
+  top:5px;
+  left:5px;
+  right:5px;
+  gap:4px;
+ }
+
+ .stat {
+  font-size:10px;
+  padding:5px 6px;
+ }
+
+ #bottom {
+  bottom:5px;
+  left:5px;
+  right:5px;
+ }
+
+ #bottom .stat {
+  font-size:9px;
+  padding:5px;
+ }
+
+ #mobileControls {
+  display:flex;
+ }
+
+ #end h2 {
+  font-size:26px;
+ }
+
+ #records {
+  padding:9px;
+ }
+}
+
+/* MAŁE TELEFONY */
+
+@media(max-width:360px) {
+ h1 {
+  font-size:34px;
+ }
+
+ .character-grid {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+ }
+
+ .character .avatar {
+  font-size:30px;
+ }
+
+ #hud .stat {
+  font-size:9px;
+  padding:4px;
+ }
+
+ #mobileControls button {
+  font-size:10px;
+  padding:8px;
+ }
+}
+
+/* TELEFON W POZIOMIE */
+
+@media(max-height:500px) and (orientation:landscape) {
+ #app {
+  padding:3px;
+ }
+
+ #game {
+  width:min(100vw,900px);
+ }
+
+ canvas {
+  max-height:88dvh;
+  width:auto;
+  max-width:100%;
+  margin:auto;
+ }
+
+ .panel {
+  max-height:96dvh;
+ }
+
+ .character-grid {
+  max-height:30dvh;
+ }
+
+ #mobileControls {
+  top:45px;
+ }
+}
+
+
+#pauseButton{
+ position:absolute;
+ top:52px;
+ right:10px;
+ z-index:10;
+ padding:9px 13px;
+ font-size:12px;
+ pointer-events:auto;
+}
+
+#pauseScreen{
+ display:none;
+ position:absolute;
+ inset:0;
+ z-index:20;
+ background:#050918dd;
+ align-items:center;
+ justify-content:center;
+ border-radius:14px;
+ backdrop-filter:blur(8px);
+}
+
+.pausePanel{
+ width:min(85%,380px);
+ padding:25px;
+ background:#111a31;
+ border:1px solid #43e9ff;
+ border-radius:20px;
+ text-align:center;
+ box-shadow:0 0 35px #43e9ff44;
+}
+
+.pausePanel h1{
+ font-size:42px;
+}
+
+.pausePanel p{
+ color:#a9b9d8;
+ margin:20px;
+}
+
+.pausePanel button{
+ display:block;
+ width:100%;
+ margin:12px 0;
+}
+
+@media(max-width:500px){
+ #pauseButton{
+  top:48px;
+  right:5px;
+  padding:7px 9px;
+  font-size:10px;
+ }
+
+ .pausePanel{
+  padding:18px;
+ }
+
+ .pausePanel h1{
+  font-size:35px;
+ }
+}
+
+
+/* PEŁNY EKRAN NA TELEFONIE */
+@media(max-width:500px) {
+
+  #app {
+    padding:0;
+    width:100vw;
+    height:100dvh;
+    min-height:100dvh;
+    align-items:stretch;
+  }
+
+  #game {
+    position:fixed;
+    inset:0;
+    width:100vw;
+    height:100dvh;
+    margin:0;
+    z-index:10;
+  }
+
+  canvas {
+    width:100vw;
+    height:80dvh;
+    max-height:none;
+    aspect-ratio:auto;
+    border:0;
+    border-radius:0;
+  }
+
+  #hud {
+    top:8px;
+    left:8px;
+    right:8px;
+  }
+
+  #bottom {
+    bottom:100px;
+  }
+
+}
+
+#tiltControls {
+    display: none;
+}
+
+
+@media(max-width:500px) {
+
+  #mobileControls {
+    display:flex;
+    position:absolute;
+    top:auto;
+    bottom:25px;
+    left:12px;
+    right:12px;
+    justify-content:space-between;
+    gap:25px;
+    z-index:15;
+  }
+
+  #mobileControls button {
+    width:48%;
+    height:65px;
+    font-size:19px;
+    border:2px solid #43e9ff;
+    border-radius:16px;
+    background:linear-gradient(120deg,#1765cf,#7835d5);
+    touch-action:none;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+
+  #mobileControls button:active {
+    background:#43e9ff;
+    color:#10172d;
+    transform:scale(.94);
+  }
+
+  #tiltControls {
+    position:absolute;
+    top:48px;
+    left:260px;
+    display:flex;
+    gap:6px;
+    z-index:15;
+  }
+
+  #tiltControls button {
+    font-size:10px;
+    padding:7px;
+  }
+}
+
+
+/* ===== PUNKTACJA SKY RUSH ===== */
+
+.scoring-panel {
+  width: min(950px, 94%);
+  max-height: 88vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 25px;
+  margin: 20px auto;
+  scrollbar-width: thin;
+  scrollbar-color: #36d9ff #17213d;
+}
+
+.scoring-panel h1 {
+  color: #43e9ff;
+  font-size: clamp(30px, 5vw, 48px);
+  margin: 5px 0;
+  text-shadow: 0 0 18px #00cfff88;
+}
+
+.scoring-subtitle {
+  color: #a8c9e8;
+  font-size: 12px;
+  letter-spacing: 3px;
+  margin-bottom: 25px;
+}
+
+.score-category {
+  background: rgba(15, 30, 58, 0.8);
+  border: 1px solid rgba(67, 217, 255, 0.2);
+  border-radius: 16px;
+  padding: 16px;
+  margin: 15px 0;
+  text-align: left;
+}
+
+.score-category h3 {
+  color: #43e9ff;
+  font-size: 17px;
+  margin: 0 0 14px;
+  letter-spacing: 1px;
+}
+
+.score-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.score-card {
+  min-width: 0;
+  min-height: 58px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #253b60, #172744);
+  border: 1px solid #405b82;
+  color: white;
+  font-size: 13px;
+}
+
+.score-card span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.score-card b {
+  flex-shrink: 0;
+  color: #ffe35b;
+  font-size: 15px;
+  text-shadow: 0 0 10px #ffcf4380;
+}
+
+.score-notes {
+  background: rgba(67, 217, 255, 0.08);
+  border: 1px solid #43d9ff55;
+  border-radius: 12px;
+  padding: 15px;
+  color: #d7edff;
+  line-height: 2;
+  font-size: 13px;
+  margin: 18px 0;
+  text-align: left;
+}
+
+.scoring-panel > button {
+  width: min(320px, 100%);
+  margin: 10px auto;
+}
+
+/* TABLET */
+@media (max-width: 750px) {
+  .score-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* TELEFON */
+@media (max-width: 500px) {
+  .scoring-panel {
+    width: 96%;
+    max-height: 82dvh;
+    padding: 13px;
+    margin: 8px auto;
+    border-radius: 15px;
+  }
+
+  .scoring-subtitle {
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+  }
+
+  .score-category {
+    padding: 11px;
+    margin: 10px 0;
+    border-radius: 12px;
+  }
+
+  .score-category h3 {
+    font-size: 14px;
+  }
+
+  .score-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .score-card {
+    min-height: 54px;
+    padding: 9px 7px;
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .score-card b {
+    font-size: 12px;
+  }
+
+  .score-notes {
+    padding: 10px;
+    font-size: 11px;
+  }
+}
+
+
+/* NOWY WYGLĄD POKOI SKY RUSH */
+
+.room-panel{
+ width: min(440px, 92%);
+ margin: auto;
+ padding: 28px 22px;
+ background: linear-gradient(145deg,#101d39,#172c50);
+ border: 1px solid #35cfff;
+ border-radius: 22px;
+ box-shadow: 0 0 30px #00bfff30;
+}
+
+.room-icon{
+ font-size: 55px;
+ margin-bottom: 8px;
+}
+
+.room-panel h1{
+ color:#43d9ff;
+ font-size:30px;
+ text-shadow:0 0 15px #00bfff80;
+}
+
+.room-subtitle{
+ color:#b8cce8;
+ font-size:14px;
+ margin-bottom:22px;
+}
+
+.room-code-box{
+ background:#09152b;
+ border:1px solid #2e9fc9;
+ border-radius:16px;
+ padding:20px 10px;
+ margin:20px 0;
+}
+
+.room-code-box small{
+ color:#8ca9c8;
+ letter-spacing:2px;
+}
+
+#roomCode{
+ color:#54e5ff;
+ font-size:32px;
+ font-weight:900;
+ letter-spacing:3px;
+ margin:15px 0;
+ text-shadow:0 0 15px #00cfff;
+}
+
+.room-panel button{
+ width:100%;
+ margin-top:10px;
+ padding:14px;
+ border:0;
+ border-radius:12px;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+.copy-room-btn{
+ background:#176c9c;
+ color:white;
+}
+
+.room-player-box{
+ background:#0b1930;
+ border-radius:14px;
+ padding:15px;
+ margin:15px 0;
+ text-align:left;
+}
+
+.room-player-box h3{
+ color:#43d9ff;
+ font-size:16px;
+}
+
+#roomPlayers p{
+ color:white;
+ background:#172d4b;
+ padding:10px;
+ border-radius:8px;
+}
+
+#roomStatus{
+ color:#57f5a5;
+ text-align:center;
+ font-size:13px;
+}
+
+.room-main-btn{
+ background:linear-gradient(90deg,#00a9e8,#665cff);
+ color:white;
+ font-size:16px;
+ box-shadow:0 0 15px #00aaff50;
+}
+
+.room-back-btn{
+ background:#344363;
+ color:white;
+}
+
+.join-input-box{
+ text-align:left;
+ margin:25px 0 12px;
+}
+
+.join-input-box label{
+ display:block;
+ color:#8ca9c8;
+ font-size:12px;
+ letter-spacing:1px;
+ margin-bottom:10px;
+}
+
+#joinRoomInput{
+ width:100%;
+ box-sizing:border-box;
+ padding:16px;
+ border:2px solid #278bb8;
+ border-radius:12px;
+ background:#09152b;
+ color:#54e5ff;
+ font-size:18px;
+ font-weight:bold;
+ text-align:center;
+ outline:none;
+}
+
+#joinRoomInput:focus{
+ border-color:#54e5ff;
+ box-shadow:0 0 15px #00bfff55;
+}
+
+#joinRoomStatus{
+ color:#ffbd59;
+ font-size:13px;
+ min-height:18px;
+}
+
+/* MENU MULTIPLAYER */
+#multiplayerScreen{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ gap:22px;
+}
+
+#multiplayerScreen button{
+ display:block !important;
+ width:85% !important;
+ max-width:320px !important;
+ margin:0 !important;
+ box-sizing:border-box;
+}
+
+/* TELEFON */
+@media(max-width:500px){
+ #multiplayerScreen{
+  gap:25px;
+  width:100%;
+  box-sizing:border-box;
+ }
+
+ #multiplayerScreen button{
+  width:85% !important;
+  max-width:320px !important;
+  padding:16px;
+ }
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+
+<div class="panel" id="menu">
+  <h1>SKY RUSH</h1>
+  <div class="sub">VERSION 3.0 • ARCADE SURVIVAL</div>
+
+  <div class="modes">
+    <button onclick="start(1)">👤 SINGLE PLAYER</button>
+    <button onclick="showMultiplayer()">🌐 MULTIPLAYER ONLINE</button>
+    <button onclick="showScoring()">🏆 PUNKTACJA</button>
+    <button onclick="showSettings()">⚙️ USTAWIENIA</button>
+    <button onclick="showInstructions()">📖 JAK GRAĆ</button>
+    <button onclick="showRecords()">🥇 REKORDY</button>
+  </div>
+
+  <div id="records">
+    <h3>🏆 TABLICA REKORDÓW</h3>
+    <p id="best">Najlepszy wynik: 0</p>
+    <p id="coinsBest">Zebrane monety: 0</p>
+  </div>
+
+  <p>❤️ 3 ŻYCIA • 🟡 MONETY • 🚀 DOUBLE JUMP</p>
+  <small>Wspinaj się jak najwyżej!</small>
+</div>
+
+<!-- MULTIPLAYER -->
+<div class="panel" id="multiplayerScreen" style="display:none">
+  <h1>MULTIPLAYER</h1>
+  <button onclick="showCreateRoom()">➕ UTWÓRZ POKÓJ</button>
+  <button onclick="showJoinRoom()">🔑 DOŁĄCZ DO POKOJU</button>
+  <button onclick="menu()">🏠 MENU</button>
+</div>
+
+<!-- TWORZENIE POKOJU -->
+<div class="panel room-panel" id="createRoomScreen" style="display:none">
+  <div class="room-icon">🌐</div>
+  <h1>POKÓJ UTWORZONY!</h1>
+  <p class="room-subtitle">Zaproś znajomych do wspólnej rozgrywki.</p>
+
+  <div class="room-code-box">
+    <small>TWÓJ KOD POKOJU</small>
+    <div id="roomCode">SKY-XXXXXX</div>
+    <button class="copy-room-btn" onclick="copyRoomCode()">
+      📋 KOPIUJ KOD
+    </button>
+  </div>
+
+  <div class="room-player-box">
+    <h3>👥 GRACZE W POKOJU</h3>
+    <div id="roomPlayers">
+      <p>👤 Ty (Gospodarz)</p>
+    </div>
+    <p id="roomStatus">🟢 Oczekiwanie na graczy...</p>
+  </div>
+
+  <button class="room-main-btn" onclick="startRoomGame()">
+    🚀 ROZPOCZNIJ GRĘ
+  </button>
+  <button class="room-back-btn" onclick="leaveRoom()">
+    OPUŚĆ POKÓJ
+  </button>
+</div>
+
+
+<!-- DOŁĄCZANIE DO POKOJU -->
+
+<div class="panel room-panel" id="joinRoomScreen" style="display:none">
+  <div class="room-icon">🔑</div>
+  <h1>DOŁĄCZ DO GRY</h1>
+  <p class="room-subtitle">
+    Wpisz kod otrzymany od znajomego.
+  </p>
+
+  <div class="join-input-box">
+    <label for="joinRoomInput">KOD LUB LINK DO POKOJU</label>
+    <input
+      id="joinRoomInput"
+      type="text"
+      placeholder="SKY-K7M9PX"
+      maxlength="200"
+      autocomplete="off"
+    >
+  </div>
+
+  <p id="joinRoomStatus"></p>
+
+  <button class="room-main-btn" onclick="joinRoom()">
+    🌐 DOŁĄCZ DO POKOJU
+  </button>
+
+  <button class="room-back-btn" onclick="showMultiplayer()">
+    POWRÓT
+  </button>
+</div>
+
+<!-- PUNKTACJA -->
+<div class="panel scoring-panel" id="scoringScreen" style="display:none">
+
+  <h1>🏆 PUNKTACJA</h1>
+  <div class="scoring-subtitle">SPRAWDŹ, ILE MOŻESZ ZDOBYĆ!</div>
+
+  <div class="score-category">
+    <h3>🟦 ZWYKŁE PLATFORMY</h3>
+    <div class="score-grid">
+      <div class="score-card"><span>🟦 Zwykła</span><b>+10</b></div>
+      <div class="score-card"><span>↔️ Ruchoma</span><b>+20</b></div>
+      <div class="score-card"><span>💥 Rozpadająca</span><b>+30</b></div>
+      <div class="score-card"><span>⚠️ Pułapka</span><b>0</b></div>
+      <div class="score-card"><span>🟩 Sprężynowa</span><b>+40</b></div>
+    </div>
+  </div>
+
+  <div class="score-category">
+    <h3>🚀 PLATFORMY SPECJALNE</h3>
+    <div class="score-grid">
+      <div class="score-card"><span>🌀 Teleport</span><b>+50</b></div>
+      <div class="score-card"><span>↕️ Ruchoma pionowo</span><b>+20</b></div>
+      <div class="score-card"><span>🚀 Odbicie 4X</span><b>+60</b></div>
+      <div class="score-card"><span>🚀 Odbicie 8X</span><b>+100</b></div>
+      <div class="score-card"><span>⚡ Turbo</span><b>+75</b></div>
+      <div class="score-card"><span>💰 Bonus monetowy</span><b>+250</b></div>
+      <div class="score-card"><span>❤️ Dodatkowe życie</span><b>0</b></div>
+      <div class="score-card"><span>⭐ Bonus punktowy</span><b>+250</b></div>
+      <div class="score-card"><span>💠 Superodbicie</span><b>+150</b></div>
+      <div class="score-card"><span>🧊 Śliska</span><b>+25</b></div>
+      <div class="score-card"><span>💥 Specjalna rozpadająca</span><b>+30</b></div>
+      <div class="score-card"><span>🧲 Magnes</span><b>+50 / moneta</b></div>
+      <div class="score-card"><span>🦘 Dodatkowy skok</span><b>+40</b></div>
+      <div class="score-card"><span>🌪️ Wiatr</span><b>+75</b></div>
+      <div class="score-card"><span>👑 Mega bonus</span><b>+500</b></div>
+    </div>
+  </div>
+
+  <div class="score-category">
+    <h3>🟡 MONETY I WYSOKOŚĆ</h3>
+    <div class="score-grid">
+      <div class="score-card"><span>🟡 Zwykła moneta</span><b>+50</b></div>
+      <div class="score-card"><span>🏔️ Każde 100 m wysokości</span><b>+100</b></div>
+    </div>
+  </div>
+
+  <div class="score-notes">
+    💰 Bonus monetowy: +5 monet<br>
+    👑 Mega bonus: +10 monet<br>
+    ❤️ Dodatkowe życie: maksymalnie 3 życia
+  </div>
+
+  <button onclick="menu()">🏠 POWRÓT DO MENU</button>
+</div>
+
+<!-- USTAWIENIA -->
+<div class="panel" id="settingsScreen" style="display:none">
+  <h1>USTAWIENIA</h1>
+
+  <h2>WYBIERZ URZĄDZENIE</h2>
+
+  <div class="modes">
+    <button onclick="setControlMode('phoneTilt')">📱 TELEFON – PRZECHYLENIE</button>
+    <button onclick="setControlMode('phoneButtons')">📱 TELEFON – PRZYCISKI</button>
+    <button onclick="setControlMode('pcKeyboard')">💻 KOMPUTER – KLAWIATURA</button>
+    <button onclick="setControlMode('pcMouse')">🖱️ KOMPUTER – MYSZ</button>
+    <button onclick="setControlMode('tvRemote')">📺 TV – PILOT</button>
+    <button onclick="setControlMode('tvKeyboard')">📺 TV – KLAWIATURA</button>
+  </div>
+
+  <div id="controlOptions">
+    <p id="controlStatus">Wybierz sposób sterowania.</p>
+
+    <div id="phoneOptions" style="display:none">
+      <button id="tiltToggle" onclick="toggleTiltSetting()">
+        WŁĄCZ PRZECHYLENIE
+      </button>
+      <button onclick="calibrateTilt()">🎯 KALIBRUJ TELEFON</button>
+    </div>
+  </div>
+
+  <button onclick="menu()">POWRÓT</button>
+</div>
+
+<!-- INSTRUKCJA -->
+<div class="panel" id="instructionsScreen" style="display:none">
+  <h1>JAK GRAĆ?</h1>
+  <p>Poruszaj się na boki za pomocą "A" oraz "D".</p>
+  <p>Skacz za pomocą "W".</p>
+  <p>🚀 Wykonuj podwójne skoki.</p>
+  <p>🟡 Zbieraj monety i bonusy.</p>
+  <p>🏆 Wspinaj się jak najwyżej!</p>
+  <button onclick="menu()">POWRÓT</button>
+</div>
+
+<div class="panel" id="end">
+<h1>SKY RUSH</h1>
+<h2>KONIEC GRY!</h2>
+<h3 id="winner"></h3>
+<p id="finalScore"></p>
+<p id="newRecord"></p>
+<button onclick="start(count)">GRAJ PONOWNIE</button>
+<br><br>
+<button onclick="menu()" style="background:#344363">MENU</button>
+</div>
+
+<div class="panel" id="characterScreen" style="display:none">
+  <h1 style="font-size:48px">WYBIERZ BOHATERA</h1>
+  <p id="selectPlayer">GRACZ 1</p>
+  <div id="characterGrid" class="character-grid"></div>
+  <h2 id="selectedName">NEON</h2>
+  <p id="selectedDesc">Szybki i energiczny bohater</p>
+  <p id="readyStatus">Wybierz postać!</p>
+  <button id="readyButton" onclick="readyPlayer()">GOTOWY ✓</button>
+  <button onclick="previousPlayer()" style="background:#344363">POPRZEDNI GRACZ</button>
+  <button onclick="menu()" style="background:#344363">MENU</button>
+</div>
+
+<div id="game">
+<div id="hud">
+<div class="stat" id="score">PUNKTY: 0</div>
+<div class="stat" id="coins">🟡 0</div>
+<div class="stat" id="lives">❤️ 3</div>
+<div class="stat" id="height">0 m</div>
+</div>
+<button id="pauseButton" onclick="pauseGame()">
+ ⏸ PAUZA
+</button>
+<canvas id="canvas" width="900" height="650"></canvas>
+
+<div id="mobileControls">
+ <button id="leftButton">⬅ LEWO</button>
+ <button id="rightButton">PRAWO ➡</button>
+</div>
+
+<div id="bottom">
+<div class="stat">2 SKOKI MAX • ← → RUCH</div>
+<div class="stat" id="level">POZIOM 1</div>
+</div>
+
+<div id="pauseScreen">
+ <div class="pausePanel">
+  <h1>PAUZA</h1>
+  <p>⏸ GRA ZATRZYMANA</p>
+  <button onclick="resumeGame()">▶ WZNÓW</button>
+  <button onclick="restartGame()">🔄 OD NOWA</button>
+  <button onclick="menu()">🏠 MENU</button>
+ </div>
+</div>
+
+</div>
+</div>
+<script>
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+const W=900,H=650;
+const isMobile = window.matchMedia("(max-width: 500px)").matches;
+const playerScale = isMobile ? 0.75 : 1;
+
+const controls=[
+ {left:"a",right:"d",jump:"w"},
+ {left:"arrowleft",right:"arrowright",jump:"arrowup"},
+ {left:"j",right:"l",jump:"i"},
+ {left:"f",right:"h",jump:"t"}
+];
+const colors=["#36e8ff","#ff5f91","#a77bff","#ffe35b"];
+const names=["Zwykła","Ruchoma","Rozpadająca","Pułapka","Sprężynowa"];
+
+let players=[],platforms=[],coinsList=[],particles=[];
+let floatingTexts=[];
+let heightMilestone=0;
+
+let keys={},camera=0,highest=0,count=1;
+let score=0,coins=0,frame=0,level=1,playing=false;
+let animation,record=0,newRecord=false;
+
+// STAŁA SZYBKOŚĆ GRY
+let lastTime = 0;
+let accumulator = 0;
+const STEP = 1000 / 60;
+
+// Sterowanie telefonem
+let tiltAxis=0;
+let tiltCenter=0;
+let tiltEnabled=false;
+let tiltPermission=false;
+
+// =================================
+// SYSTEM USTAWIEŃ STEROWANIA
+// =================================
+
+let controlMode = localStorage.getItem("skyRushControl") || "pcKeyboard";
+
+let lastGamma = 0;
+let mouseControlActive = false;
+
+function setControlMode(mode) {
+  controlMode = mode;
+
+  localStorage.setItem("skyRushControl", mode);
+
+  // Domyślne sterowanie gracza 1
+  if(mode === "phoneTilt" || mode === "phoneButtons") {
+    controls[0] = {
+      left: "a",
+      right: "d",
+      jump: "w"
+    };
+  }
+
+  if(mode === "pcKeyboard") {
+    controls[0] = {
+      left: "a",
+      right: "d",
+      jump: "w"
+    };
+  }
+
+  if(mode === "pcMouse") {
+    controls[0] = {
+      left: "a",
+      right: "d",
+      jump: "w"
+    };
+  }
+
+  if(mode === "tvRemote" || mode === "tvKeyboard") {
+    controls[0] = {
+      left: "arrowleft",
+      right: "arrowright",
+      jump: "arrowup"
+    };
+  }
+
+  // Wyłączamy przechylenie przy zmianie trybu
+  if(mode !== "phoneTilt") {
+   tiltEnabled=false;
+   tiltAxis=0;
+
+   window.removeEventListener(
+     "deviceorientation",
+     handleOrientation
+    );
+   }
+
+  renderControlSettings();
+}
+
+function renderControlSettings() {
+  const status = document.getElementById("controlStatus");
+  const phoneOptions = document.getElementById("phoneOptions");
+  const tiltToggle = document.getElementById("tiltToggle");
+
+  if(!status) return;
+
+  phoneOptions.style.display =
+    controlMode === "phoneTilt" ? "block" : "none";
+
+  const descriptions = {
+    phoneTilt: "Telefon: przechylaj urządzenie, aby sterować graczem.",
+    phoneButtons: "Telefon: używaj przycisków lewo i prawo.",
+    pcKeyboard: "Komputer: A – lewo, D – prawo, W – skok.",
+    pcMouse: "Komputer: poruszaj myszką w lewo i prawo. Kliknij, aby skoczyć.",
+    tvRemote: "Telewizor: strzałki pilota – ruch, OK – skok.",
+    tvKeyboard: "Telewizor: strzałki klawiatury – ruch, góra – skok."
+  };
+
+  status.textContent = descriptions[controlMode] || "";
+
+  if(tiltToggle) {
+    tiltToggle.textContent = tiltEnabled
+      ? "WYŁĄCZ PRZECHYLENIE"
+      : "WŁĄCZ PRZECHYLENIE";
+  }
+}
+
+function handleOrientation(event){
+ if(!tiltEnabled || !tiltPermission) return;
+ if(event.gamma===null)return;
+ if(controlMode!=="phoneTilt")return;
+
+ lastGamma=event.gamma;
+
+ let difference=event.gamma-tiltCenter;
+
+ if(Math.abs(difference)<4){
+  tiltAxis=0;
+ }else{
+  tiltAxis=Math.max(-1,Math.min(1,difference/25));
+ }
+}
+
+function enableTilt(){
+ if(!window.DeviceOrientationEvent){
+  alert("Twój telefon nie obsługuje czujnika ruchu.");
+  return;
+ }
+
+ function activate(){
+  tiltPermission=true;
+  tiltEnabled=true;
+
+  window.removeEventListener(
+   "deviceorientation",
+   handleOrientation
+  );
+
+  window.addEventListener(
+   "deviceorientation",
+   handleOrientation
+  );
+
+  if(typeof renderControlSettings==="function"){
+   renderControlSettings();
+  }
+
+  alert("Sterowanie przechyleniem włączone!");
+ }
+
+ if(typeof DeviceOrientationEvent.requestPermission==="function"){
+  DeviceOrientationEvent.requestPermission()
+   .then(response=>{
+    if(response==="granted"){
+     activate();
+    }else{
+     alert("Brak zgody na czujnik ruchu.");
+    }
+   })
+   .catch(()=>alert("Nie udało się włączyć czujnika."));
+ }else{
+  activate();
+ }
+}
+
+function calibrateTilt(){
+ tiltCenter=lastGamma;
+ tiltAxis=0;
+ alert("Kalibracja zakończona! Telefon skalibrowany.");
+}
+
+async function toggleTiltSetting() {
+  if(tiltEnabled) {
+    tiltEnabled = false;
+    tiltAxis = 0;
+    renderControlSettings();
+  } else {
+    await enableTilt();
+  }
+}
+
+// Wczytanie ustawień
+setControlMode(controlMode);
+
+const characters = [
+ {name:"NEON",avatar:"🤖",color:"#36e8ff",desc:"Pulsujący neon",skin:"neon"},
+ {name:"BLAZE",avatar:"🔥",color:"#ff5f68",desc:"Animowany ogień",skin:"fire"},
+ {name:"SHADOW",avatar:"👾",color:"#a77bff",desc:"Mroczny gradient",skin:"shadow"},
+ {name:"GOLD",avatar:"👑",color:"#ffe35b",desc:"Lśniące złoto",skin:"gold"},
+ {name:"LIME",avatar:"🦖",color:"#7dff36",desc:"Zielony wojownik"},
+ {name:"OCEAN",avatar:"🌊",color:"#168cff",desc:"Oceaniczny gradient",skin:"ocean"},
+ {name:"PINK",avatar:"💗",color:"#ff4fc3",desc:"Różowy neon",skin:"pink"},
+ {name:"PURPLE",avatar:"🔮",color:"#9b30ff",desc:"Magiczna moc"},
+ {name:"FROST",avatar:"❄️",color:"#b9f5ff",desc:"Lodowy blask",skin:"ice"},
+ {name:"LAVA",avatar:"🌋",color:"#ff7b24",desc:"Gorąca lawa"},
+ {name:"MINT",avatar:"🍀",color:"#42ffc2",desc:"Miętowy wojownik"},
+ {name:"RUBY",avatar:"💎",color:"#e60045",desc:"Rubinowa moc"},
+ {name:"CYBER",avatar:"🛸",color:"#00ff99",desc:"Elektryczne błyskawice",skin:"electric"},
+ {name:"GHOST",avatar:"👻",color:"#eeeeff",desc:"Duchowy bohater"},
+ {name:"SUN",avatar:"☀️",color:"#ffcc00",desc:"Moc słońca"},
+ {name:"ICE",avatar:"🧊",color:"#72dfff",desc:"Mroźna energia"},
+ {name:"TOXIC",avatar:"☢️",color:"#b5ff00",desc:"Toksyczna moc"},
+ {name:"MAGIC",avatar:"🧙",color:"#cc66ff",desc:"Magiczny czarodziej"},
+ {name:"BLOOD",avatar:"🩸",color:"#990022",desc:"Mroczny wojownik"},
+ {name:"SKY",avatar:"☁️",color:"#80caff",desc:"Władca nieba"},
+ {name:"LASER",avatar:"🔴",color:"#ff003c",desc:"Laserowa energia"},
+ {name:"DIAMOND",avatar:"💠",color:"#00e5d4",desc:"Diamentowa zbroja"},
+ {name:"NINJA",avatar:"🥷",color:"#333333",desc:"Cichy wojownik"},
+ {name:"ROBOT",avatar:"🤖",color:"#a0a0a0",desc:"Metalowy robot"},
+ {name:"RAINBOW",avatar:"🌈",color:"#ff80ab",desc:"Animowana tęcza",skin:"rainbow"},
+ {name:"GALAXY",avatar:"🌌",color:"#5b42ff",desc:"Kosmiczny gradient",skin:"galaxy"},
+ {name:"PEACH",avatar:"🍑",color:"#ffad85",desc:"Brzoskwiniowy bohater"},
+ {name:"TURBO",avatar:"⚡",color:"#faff00",desc:"Superszybki wojownik"},
+ {name:"CORAL",avatar:"🪸",color:"#ff786b",desc:"Koralowa moc"},
+ {name:"EMERALD",avatar:"💚",color:"#00a86b",desc:"Szmaragdowy mistrz"}
+];
+
+
+let selections=[0,0,0,0];
+let ready=[false,false,false,false];
+let choosingPlayer=0;
+
+function getData(key){
+ try{return Number(localStorage.getItem(key))||0}catch(e){return 0}
+}
+function saveData(key,value){
+ try{localStorage.setItem(key,value)}catch(e){}
+}
+function updateRecords(){
+ document.getElementById("best").textContent=
+ "Najlepszy wynik: "+getData("skyBest");
+ document.getElementById("coinsBest").textContent=
+ "Łącznie zebrane monety: "+getData("skyCoins");
+}
+
+function menu(){
+
+ playing=false;
+ paused=false;
+ keys={};
+
+ cancelAnimationFrame(animation);
+ animation=null;
+
+ lastTime=0;
+ accumulator=0;
+ 
+ hideAllScreens();
+ document.getElementById("menu").style.display="block";
+ document.getElementById("end").style.display="none";
+ document.getElementById("game").style.display="none";
+ document.getElementById("characterScreen").style.display="none";
+ document.getElementById("pauseScreen").style.display="none";
+
+ document.getElementById("pauseButton").textContent="⏸ PAUZA";
+
+ updateRecords();
+}
+
+let currentRoomCode = null;
+let isRoomHost = false;
+
+function generateRoomCode(){
+ const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+ const randomValues=new Uint32Array(6);
+ crypto.getRandomValues(randomValues);
+
+ let code="SKY-";
+
+ for(let i=0;i<6;i++){
+  code+=chars[randomValues[i]%chars.length];
+ }
+
+ return code;
+}
+
+function showCreateRoom(){
+ hideAllScreens();
+ document.getElementById("createRoomScreen").style.display="block";
+
+ // Tymczasowy kod testowy.
+ // Później będzie generowany i zapisywany przez Firebase.
+ currentRoomCode=generateRoomCode();
+ isRoomHost=true;
+
+ document.getElementById("roomCode").textContent=currentRoomCode;
+ document.getElementById("roomPlayers").innerHTML=
+  "<p>👤 Ty (Gospodarz)</p>";
+ document.getElementById("roomStatus").textContent=
+  "Oczekiwanie na graczy...";
+}
+
+function showJoinRoom(){
+ hideAllScreens();
+ document.getElementById("joinRoomScreen").style.display="block";
+ document.getElementById("joinRoomInput").value="";
+ document.getElementById("joinRoomStatus").textContent="";
+}
+
+function copyRoomCode(){
+ if(!currentRoomCode)return;
+
+ navigator.clipboard.writeText(currentRoomCode)
+  .then(()=>{
+   document.getElementById("roomStatus").textContent=
+    "Kod pokoju skopiowany!";
+  })
+  .catch(()=>{
+   document.getElementById("roomStatus").textContent=
+    "Nie udało się skopiować kodu.";
+  });
+}
+
+function joinRoom(){
+ const input=document.getElementById("joinRoomInput");
+ const status=document.getElementById("joinRoomStatus");
+
+ let code=input.value.trim();
+
+ // Obsługa linku zaproszenia
+ if(code.includes("?room=")){
+  code=code.split("?room=")[1].split("&")[0];
+ }
+
+ code=code.toUpperCase();
+
+ if(!code){
+  status.textContent="Wpisz kod lub link do pokoju!";
+  return;
+ }
+
+ status.textContent=
+  "Ekran działa. W kolejnym kroku sprawdzimy kod w Firebase.";
+}
+
+function startRoomGame(){
+ if(!isRoomHost)return;
+
+ alert("Rozpoczynanie gry online dodamy po podłączeniu Firebase.");
+}
+
+function leaveRoom(){
+ currentRoomCode=null;
+ isRoomHost=false;
+ showMultiplayer();
+}
+
+function hideAllScreens(){
+ const screens=[
+  "menu",
+  "end",
+  "characterScreen",
+  "multiplayerScreen",
+  "scoringScreen",
+  "settingsScreen",
+  "instructionsScreen",
+  "createRoomScreen",
+  "joinRoomScreen"
+ ];
+
+ screens.forEach(id=>{
+  const el=document.getElementById(id);
+  if(el)el.style.display="none";
+ });
+}
+
+function showMultiplayer(){
+ hideAllScreens();
+ document.getElementById("multiplayerScreen").style.display="flex";
+}
+
+function showScoring(){
+ hideAllScreens();
+ document.getElementById("scoringScreen").style.display="block";
+}
+
+function showSettings(){
+ hideAllScreens();
+ document.getElementById("settingsScreen").style.display="block";
+}
+
+function showInstructions(){
+ hideAllScreens();
+ document.getElementById("instructionsScreen").style.display="block";
+}
+
+function showRecords(){
+ hideAllScreens();
+ document.getElementById("menu").style.display="block";
+ document.getElementById("records").scrollIntoView({behavior:"smooth"});
+}
+
+function start(playerCount){
+ count=playerCount;
+ selections=[0,0,0,0];
+ ready=[false,false,false,false];
+ choosingPlayer=0;
+
+ document.getElementById("menu").style.display="none";
+ document.getElementById("end").style.display="none";
+ document.getElementById("game").style.display="none";
+ document.getElementById("characterScreen").style.display="block";
+
+ showCharacters();
+}
+
+function beginGame(){
+
+paused=false;
+playing=false;
+keys={};
+
+cancelAnimationFrame(animation);
+animation=null;
+
+lastTime=0;
+accumulator=0;
+
+ players=[];
+ platforms=[];
+ coinsList=[];
+ particles=[];
+ floatingTexts=[];
+ heightMilestone=0;
+
+ camera=0;
+ highest=0;
+ score=0;
+ coins=0;
+ frame=0;
+ level=1;
+
+ for(let i=0;i<count;i++){
+
+  players.push({
+   id:i,
+   x:150+i*180,
+   y:500,
+   vx:0,
+   vy:0,
+   jumps:0,
+   extraJump:false,
+   lives:3,
+   alive:true,
+   color:characters[selections[i]].color,
+   character:characters[selections[i]].name
+  });
+
+  platforms.push({
+   x:100+i*180,
+   y:560,
+   w:110,
+   h:14,
+   type:0,
+   v:0,
+   used:false,
+   broken:false,
+   timer:0
+  });
+ }
+
+ let top=560;
+
+ while(top> -300){
+  top-=100;
+  addPlatform(top);
+ }
+
+ document.getElementById("menu").style.display="none";
+ document.getElementById("end").style.display="none";
+ document.getElementById("characterScreen").style.display="none";
+ document.getElementById("game").style.display="block";
+
+playing=true;
+paused=false;
+lastTime=0;
+accumulator=0;
+document.getElementById("pauseButton").textContent="⏸ PAUZA";
+animation=requestAnimationFrame(loop);
+}
+
+function showCharacters(){
+ const grid=document.getElementById("characterGrid");
+ const c=characters[selections[choosingPlayer]];
+
+ document.getElementById("selectPlayer").textContent=
+ "GRACZ "+(choosingPlayer+1);
+
+ document.getElementById("selectedName").textContent=c.name;
+ document.getElementById("selectedDesc").textContent=c.desc;
+
+ document.getElementById("readyStatus").textContent=
+ ready[choosingPlayer]?"✓ GRACZ GOTOWY":"WYBIERZ SWOJĄ POSTAĆ";
+
+ document.getElementById("readyButton").textContent=
+ ready[choosingPlayer]?"ZMIENIAM WYBÓR":"GOTOWY ✓";
+
+ grid.innerHTML="";
+
+ characters.forEach((character,i)=>{
+  const div=document.createElement("div");
+  div.className="character"+
+   (selections[choosingPlayer]===i?" active":"");
+
+  div.innerHTML=`
+   <span class="avatar">${character.avatar}</span>
+   <b>${character.name}</b>
+   <small style="color:${character.color}">● WYBIERZ</small>
+  `;
+
+  div.onclick=()=>{
+   if(ready[choosingPlayer])return;
+   selections[choosingPlayer]=i;
+   showCharacters();
+  };
+
+  grid.appendChild(div);
+ });
+
+}
+
+function readyPlayer(){
+ if(ready[choosingPlayer]){
+  ready[choosingPlayer]=false;
+  showCharacters();
+  return;
+ }
+
+ ready[choosingPlayer]=true;
+
+ if(choosingPlayer<count-1){
+  choosingPlayer++;
+  showCharacters();
+ }else{
+  beginGame();
+ }
+}
+
+function previousPlayer(){
+ if(choosingPlayer>0){
+  choosingPlayer--;
+  showCharacters();
+ }
+}
+
+function addPlatform(y){
+ let type;
+ let r=Math.random();
+
+ if(r<0.20) type=0;
+ else if(r<0.30) type=1;
+ else if(r<0.40) type=2;
+ else if(r<0.48) type=3;
+ else if(r<0.55) type=4;
+ else type=5+Math.floor(Math.random()*15);
+ 
+ let w=type===4?95:100+Math.random()*65;
+ 
+ let a={
+ x:Math.random()*(W-w-30)+15,
+ y,w,h:14,type,
+ v:type===1?(Math.random()<.5?1.6:-1.6):0,
+ vy:type===6?(Math.random()<.5?1.2:-1.2):0,
+ baseY:y,
+ used:false,broken:false,timer:0
+ };
+ 
+ platforms.push(a);
+ 
+ if(Math.random()<.72){
+ coinsList.push({
+ x:a.x+w/2+(Math.random()-.5)*35,
+ y:y-35,r:10,taken:false
+ });
+ }
+}
+
+function jump(p){
+ if(!p.alive)return;
+
+ const maxJumps=p.extraJump?3:2;
+
+ if(p.jumps>=maxJumps)return;
+
+ p.vy=p.jumps===0?-12.5:-11.5;
+ p.jumps++;
+
+ // Wykorzystanie dodatkowego skoku
+ if(p.extraJump && p.jumps===3){
+  p.extraJump=false;
+ }
+
+ burst(p.x,p.y,p.color,3);
+}
+
+function burst(x,y,color,amount=9){
+ for(let i=0;i<amount;i++){
+ particles.push({
+ x,y:y-camera,color,
+ vx:(Math.random()-.5)*7,
+ vy:(Math.random()-.5)*7,life:25
+ });
+ }
+}
+
+function addPoints(p,amount,label,color="#ffe35b"){
+ score+=amount;
+
+ floatingTexts.push({
+  x:p.x,
+  y:p.y-35,
+  text:"+"+amount,
+  label,
+  color,
+  life:60,
+  maxLife:60
+ });
+}
+
+function updateFloatingTexts(){
+ for(const f of floatingTexts){
+  f.y-=1.1;
+  f.life--;
+ }
+
+ floatingTexts=floatingTexts.filter(f=>f.life>0);
+}
+
+function loseLife(p){
+ if(!p.alive)return;
+ p.lives--;
+ burst(p.x,p.y,"#ff315b",18);
+ if(p.lives<=0){
+  p.alive=false;
+  return;
+ }
+ // Bezpieczne odrodzenie na nowej platformie
+ p.x=100+Math.random()*700;
+ p.y=camera+H-115;
+ p.vx=0;p.vy=0;p.jumps=0;
+ platforms.push({
+  x:p.x-55,y:p.y+23,w:110,h:14,
+  type:0,v:0,used:false,broken:false,timer:0
+ });
+}
+
+function update(){
+ frame++;
+ level=1+Math.floor(frame/1500);
+
+ for(const p of players){
+  if(!p.alive)continue;
+  const c=controls[p.id];
+  if(keys[c.left])p.vx-=.7;
+  if(keys[c.right])p.vx+=.7;
+
+  if(p.id===0 && tiltEnabled){
+   p.vx+=tiltAxis*1.1;
+  }
+  p.vx=Math.max(-7,Math.min(7,p.vx*.84));
+  p.x+=p.vx;
+  p.y+=p.vy;
+  p.vy+=.48;
+  if(p.x<0)p.x=W;
+  if(p.x>W)p.x=0;
+
+  // Kolizje od góry
+  if(p.vy>0){
+   for(const a of platforms){
+    if(a.broken)continue;
+    if(p.x+17>a.x&&p.x-17<a.x+a.w&&
+       p.y+20>=a.y&&p.y+20-p.vy<=a.y+5){
+      
+if(a.type===3){
+ loseLife(p);
+ break;
+}
+
+p.y=a.y-20;
+p.jumps=0;
+
+// Zwykłe odbicie
+p.vy=-12.5;
+
+// Platforma sprężynowa
+if(a.type===4){
+ p.vy=-19;
+ p.jumps=1;
+}
+
+// Odbicie 4 razy
+if(a.type===7){
+ p.vy=-50;
+}
+
+// Odbicie 8 razy
+if(a.type===8){
+ p.vy=-100;
+}
+
+// Turbo
+if(a.type===9){
+ p.vy=-18;
+ p.vx=(p.vx>=0?1:-1)*12;
+}
+
+// Sprawdzenie, czy gracz już odebrał nagrodę z tej platformy
+if(!a.rewardedPlayers){
+ a.rewardedPlayers=[];
+}
+const canReward=!a.rewardedPlayers.includes(p.id);
+
+// Punkty za platformy
+const platformPoints={
+ 0:10,
+ 1:20,
+ 2:30,
+ 4:40,
+ 5:50,
+ 6:20,
+ 7:60,
+ 8:100,
+ 9:75,
+ 10:250,
+ 12:250,
+ 13:150,
+ 14:25,
+ 15:30,
+ 16:50,
+ 17:40,
+ 18:75,
+ 19:500
+};
+
+if(canReward){
+ const points=platformPoints[a.type]||0;
+
+ if(points>0){
+  let label="PLATFORMA";
+
+  if(a.type===5)label="TELEPORT";
+  if(a.type===7)label="ODBICIE 4X";
+  if(a.type===8)label="ODBICIE 8X";
+  if(a.type===9)label="TURBO";
+  if(a.type===10)label="BONUS MONET";
+  if(a.type===12)label="BONUS PUNKTÓW";
+  if(a.type===13)label="SUPER ODBICIE";
+  if(a.type===17)label="DODATKOWY SKOK";
+  if(a.type===18)label="WIATR";
+  if(a.type===19)label="MEGA BONUS";
+
+  let color="#ffe35b";
+
+  if(a.type===10||a.type===19)color="#ffd447";
+  if(a.type===13||a.type===17)color="#00ffff";
+  if(a.type===9||a.type===18)color="#ff80ff";
+
+  addPoints(p,points,label,color);
+ }
+
+ // Bonus monetowy
+ if(a.type===10){
+  coins+=5;
+  burst(p.x,p.y,"#ffd447",20);
+ }
+
+ // Dodatkowe życie
+ if(a.type===11){
+  p.lives=Math.min(3,p.lives+1);
+  burst(p.x,p.y,"#ff315b",18);
+ }
+
+ // Punkty
+ if(a.type===12){
+  burst(p.x,p.y,"#ffe35b",18);
+ }
+
+ // Magnetyczna – zbiera pobliskie monety
+ if(a.type===16){
+  let collected=0;
+
+  for(const c of coinsList){
+   if(!c.taken&&Math.hypot(p.x-c.x,p.y-c.y)<150){
+    c.taken=true;
+    coins++;
+    collected++;
+   }
+  }
+
+  if(collected>0){
+   addPoints(p,collected*50,"MAGNES! "+collected+" MONET","#00ffff");
+   burst(p.x,p.y,"#00ffff",20);
+  }
+ }
+
+ // Mega bonus
+ if(a.type===19){
+  coins+=10;
+  burst(p.x,p.y,"#ffcc00",30);
+ }
+
+ a.rewardedPlayers.push(p.id);
+}
+
+// Superodbicie
+if(a.type===13){
+ p.vy=-30;
+}
+
+// Śliska platforma
+if(a.type===14){
+ p.vx*=1.8;
+}
+
+// Rozpadanie
+if(a.type===2||a.type===15){
+ a.broken=true;
+ a.timer=25;
+}
+
+// Dodatkowy skok
+if(a.type===17&&!p.extraJump){
+ p.extraJump=true;
+ burst(p.x,p.y,"#00ffff",20);
+}
+
+// Wiatr
+if(a.type===18){
+ p.vy=-12.5;
+ p.vx=Math.random()<0.5?-12:12;
+}
+
+// Teleport
+if(a.type===5){
+ const targets=platforms.filter(b=>
+  b!==a&&!b.broken&&b.y<a.y-80
+ );
+
+ if(targets.length){
+  const target=targets[
+   Math.floor(Math.random()*targets.length)
+  ];
+
+  p.x=target.x+target.w/2;
+  p.y=target.y-21;
+  p.vy=-12.5;
+  p.vx=0;
+ }
+}
+
+burst(p.x,p.y,p.color,5);
+break;
+    }
+   }
+  }
+
+  // Zbieranie monet
+  for(const c of coinsList){
+   if(c.taken)continue;
+
+   if(Math.hypot(p.x-c.x,p.y-c.y)<30){
+    c.taken=true;
+    coins++;
+    addPoints(p,50,"MONETA!","#ffd447");
+    burst(c.x,c.y,"#ffd94a",12);
+   }
+  }
+
+  if(p.alive&&p.y-camera>H-35)loseLife(p);
+  if(p.alive)highest=Math.max(highest,500-p.y);
+ }
+ 
+// Platformy ruchome i rozpadające się
+for(const a of platforms){
+
+ // Ruch poziomy
+ if(a.type===1&&!a.broken){
+  a.x+=a.v;
+  if(a.x<0||a.x+a.w>W)a.v*=-1;
+ }
+
+ // Ruch pionowy
+ if(a.type===6&&!a.broken){
+  a.y+=a.vy;
+
+  if(a.y<a.baseY-55 || a.y>a.baseY+55){
+   a.vy*=-1;
+  }
+ }
+
+ // Rozpadanie
+ if((a.type===2||a.type===15)&&a.broken){
+  a.timer--;
+ }
+}
+
+platforms=platforms.filter(a=>!a.broken||a.timer>0);
+
+
+ // Kamera
+ let alive=players.filter(p=>p.alive);
+ if(!alive.length){finish();return;}
+ let best=Math.min(...alive.map(p=>p.y));
+ if(best<camera+H*.55)camera=best-H*.55;
+
+ // Generowanie świata
+ let top=platforms.length?Math.min(...platforms.map(a=>a.y)):camera;
+ while(top>camera-250){
+  top-=85+Math.random()*40;
+  addPlatform(top);
+ }
+ platforms=platforms.filter(a=>a.y<camera+H+100);
+ coinsList=coinsList.filter(c=>!c.taken&&c.y<camera+H+100);
+
+ for(const b of particles){
+  b.x+=b.vx;b.y+=b.vy;b.life--;
+ }
+ particles=particles.filter(b=>b.life>0);
+ updateFloatingTexts();
+
+ // Bonus za każde nowe 100 metrów
+const currentMilestone=Math.floor(highest/1000);
+
+if(currentMilestone>heightMilestone){
+ const gained=(currentMilestone-heightMilestone)*100;
+ score+=gained;
+ heightMilestone=currentMilestone;
+
+ const p=players.find(p=>p.alive);
+ if(p){
+  floatingTexts.push({
+   x:p.x,
+   y:p.y-70,
+   text:"+"+gained,
+   label:"NOWY REKORD WYSOKOŚCI!",
+   color:"#43e9ff",
+   life:80,
+   maxLife:80
+  });
+ }
+}
+}
+
+function round(x,y,w,h,r){
+ ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
+}
+
+
+// ANIMOWANE SKÓRKI SKY RUSH
+
+function drawAnimatedSkin(p,x,y){
+
+ const skin=characters[selections[p.id]].skin;
+ const t=performance.now()/1000;
+
+ ctx.save();
+ 
+ ctx.translate(x,y);
+ if(isMobile){
+ ctx.scale(1.30,0.85);
+ }
+ ctx.translate(-x,-y);
+
+ let gradient;
+
+ switch(skin){
+
+  case "rainbow":
+   gradient=ctx.createLinearGradient(x-20,y-20,x+20,y+20);
+   gradient.addColorStop(0,`hsl(${t*100%360},100%,65%)`);
+   gradient.addColorStop(.5,`hsl(${(t*100+120)%360},100%,60%)`);
+   gradient.addColorStop(1,`hsl(${(t*100+240)%360},100%,65%)`);
+   break;
+
+  case "neon":
+   gradient=ctx.createLinearGradient(x-20,y,x+20,y);
+   gradient.addColorStop(0,"#00ffff");
+   gradient.addColorStop(.5,`hsl(${180+t*50%100},100%,70%)`);
+   gradient.addColorStop(1,"#0066ff");
+   break;
+
+  case "fire":
+   gradient=ctx.createLinearGradient(x,y-20,x,y+20);
+   gradient.addColorStop(0,"#fff000");
+   gradient.addColorStop(.5,"#ff6500");
+   gradient.addColorStop(1,"#e90028");
+   break;
+
+  case "shadow":
+   gradient=ctx.createLinearGradient(x-20,y-20,x+20,y+20);
+   gradient.addColorStop(0,"#d000ff");
+   gradient.addColorStop(.5,"#442080");
+   gradient.addColorStop(1,"#08001e");
+   break;
+
+  case "gold":
+   gradient=ctx.createLinearGradient(x-20,y,x+20,y);
+   gradient.addColorStop(0,"#9e6200");
+   gradient.addColorStop(.5,"#fff5a0");
+   gradient.addColorStop(1,"#ffb900");
+   break;
+
+  case "ocean":
+   gradient=ctx.createLinearGradient(x-20,y,x+20,y+20);
+   gradient.addColorStop(0,"#00eaff");
+   gradient.addColorStop(.5,"#087bff");
+   gradient.addColorStop(1,"#102d9c");
+   break;
+
+  case "pink":
+   gradient=ctx.createLinearGradient(x-20,y-20,x+20,y+20);
+   gradient.addColorStop(0,"#ffb5f5");
+   gradient.addColorStop(.5,"#ff24c8");
+   gradient.addColorStop(1,"#8e00ff");
+   break;
+
+  case "ice":
+   gradient=ctx.createLinearGradient(x,y-20,x,y+20);
+   gradient.addColorStop(0,"#ffffff");
+   gradient.addColorStop(.5,"#75eaff");
+   gradient.addColorStop(1,"#387bff");
+   break;
+
+  case "electric":
+   gradient=ctx.createLinearGradient(x-20,y,x+20,y);
+   gradient.addColorStop(0,"#00ff88");
+   gradient.addColorStop(.5,"#eaff00");
+   gradient.addColorStop(1,"#00aaff");
+   break;
+
+  case "galaxy":
+   gradient=ctx.createLinearGradient(x-20,y-20,x+20,y+20);
+   gradient.addColorStop(0,"#ff00ea");
+   gradient.addColorStop(.5,"#642bff");
+   gradient.addColorStop(1,"#00d9ff");
+   break;
+
+  default:
+   gradient=p.color;
+ }
+
+ ctx.shadowBlur=skin==="rainbow"?30:22;
+ ctx.shadowColor=p.color;
+
+ if(skin==="rainbow"){
+  ctx.shadowColor=`hsl(${t*100%360},100%,60%)`;
+ }
+
+ ctx.fillStyle=gradient;
+ round(x-16,y-18,32,38,9);
+
+ // Dodatkowy blask
+ ctx.globalAlpha=.35+Math.sin(t*5)*.15;
+ ctx.fillStyle="#ffffff";
+ round(x-11,y-15,22,5,3);
+
+ ctx.restore();
+}
+
+const platformSymbols={
+ 5:"✦",
+ 6:"↕",
+ 7:"4X",
+ 8:"8X",
+ 9:"⚡",
+ 10:"🪙",
+ 11:"❤",
+ 12:"+250",
+ 13:"⬆",
+ 14:"❄",
+ 15:"💥",
+ 16:"🧲",
+ 17:"✦",
+ 18:"➤",
+ 19:"★"
+};
+
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ let grad=ctx.createLinearGradient(0,0,0,H);
+ grad.addColorStop(0,"#101a3c");
+ grad.addColorStop(1,"#17102c");
+ ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+
+ // Gwiazdy
+ for(let i=0;i<85;i++){
+  let x=(i*127)%W;
+  let y=((i*91-camera*.2)%H+H)%H;
+  ctx.fillStyle="#ffffff55";
+  ctx.fillRect(x,y,2,2);
+ }
+
+ // Platformy
+ for(const a of platforms){
+  let y=a.y-camera;
+  if(y<-30||y>H+30)continue;
+  const platformStyles = [
+ "#43e6ff", // 0 – neonowa
+ "#ffb83d", // 1 – złota
+ "#ae79ff", // 2 – kryształowa
+ "#ff3f63", // 3 – niebezpieczna
+ "#ff5ad8", // 4 – sprężynowa
+ "#00ff99", // 5 – teleportująca
+ "#00aaff", // 6 – góra-dół
+ "#ff6600", // 7 – odbicie 4x
+ "#ffff00", // 8 – odbicie 8x
+ "#ff00ff", // 9 – turbo
+ "#ffffff", // 10 – srebrna
+ "#8844ff", // 11 – fioletowa
+ "#00ffff", // 12 – holograficzna
+ "#ff3333", // 13 – czerwona
+ "#33ffcc", // 14 – morska
+ "#ffaaee", // 15 – pastelowa
+ "#996633", // 16 – drewniana
+ "#555577", // 17 – metalowa
+ "#ccff00", // 18 – toksyczna
+ "#ffcc00"  // 19 – tęczowa
+];
+
+let color=platformStyles[a.type] || "#43e6ff";
+  ctx.fillStyle=color;
+ctx.shadowBlur=15;
+ctx.shadowColor=color;
+
+if(a.type===6){
+ // Lodowa
+ const g=ctx.createLinearGradient(a.x,y,a.x,y+a.h);
+ g.addColorStop(0,"#ffffff");
+ g.addColorStop(1,"#0088ff");
+ ctx.fillStyle=g;
+}
+
+if(a.type===7){
+ // Lawowa
+ const g=ctx.createLinearGradient(a.x,y,a.x,y+a.h);
+ g.addColorStop(0,"#ffff00");
+ g.addColorStop(1,"#ff2200");
+ ctx.fillStyle=g;
+}
+
+if(a.type===10 || a.type===17){
+ // Metalowa
+ const g=ctx.createLinearGradient(a.x,y,a.x,y+a.h);
+ g.addColorStop(0,"#ffffff");
+ g.addColorStop(.5,"#777788");
+ g.addColorStop(1,"#222233");
+ ctx.fillStyle=g;
+}
+
+if(a.type===12){
+ // Holograficzna
+ const g=ctx.createLinearGradient(a.x,y,a.x+a.w,y);
+ g.addColorStop(0,"#00ffff");
+ g.addColorStop(.5,"#ff00ff");
+ g.addColorStop(1,"#ffff00");
+ ctx.fillStyle=g;
+}
+
+if(a.type===19){
+ // Tęczowa
+ const g=ctx.createLinearGradient(a.x,y,a.x+a.w,y);
+ g.addColorStop(0,"#ff0000");
+ g.addColorStop(.2,"#ffff00");
+ g.addColorStop(.4,"#00ff00");
+ g.addColorStop(.6,"#00ffff");
+ g.addColorStop(.8,"#4444ff");
+ g.addColorStop(1,"#ff00ff");
+ ctx.fillStyle=g;
+}
+
+round(a.x,y,a.w,a.h,6);
+ctx.shadowBlur=0;
+  
+  ctx.fillStyle="#ffffff66";
+  ctx.fillRect(a.x+8,y+3,a.w-16,2);
+  if(a.type===3){
+   ctx.fillStyle="#fff";
+   ctx.font="bold 14px Arial";
+   ctx.textAlign="center";
+   ctx.fillText("⚠",a.x+a.w/2,y-5);
+  }
+  if(a.type===4){
+   ctx.fillStyle="#fff";
+   ctx.font="bold 13px Arial";
+   ctx.textAlign="center";
+   ctx.fillText("↑",a.x+a.w/2,y-3);
+  }
+
+  if(platformSymbols[a.type]){
+   ctx.fillStyle="#ffffff";
+   ctx.font="bold 12px Arial";
+   ctx.textAlign="center";
+   ctx.fillText(platformSymbols[a.type],a.x+a.w/2,y-5);
+  }
+
+  if(a.type===2){
+   ctx.strokeStyle="#fff9";
+   ctx.beginPath();ctx.moveTo(a.x+a.w*.35,y);
+   ctx.lineTo(a.x+a.w*.48,y+8);
+   ctx.lineTo(a.x+a.w*.65,y+2);
+   ctx.stroke();
+  }
+ }
+
+ // Monety
+ for(const c of coinsList){
+  if(c.taken)continue;
+  let y=c.y-camera;
+  if(y<-20||y>H+20)continue;
+  ctx.fillStyle="#ffd447";
+  ctx.shadowBlur=15;ctx.shadowColor="#ffba25";
+  ctx.beginPath();ctx.arc(c.x,y,c.r,0,Math.PI*2);ctx.fill();
+  ctx.shadowBlur=0;
+  ctx.fillStyle="#fff4a8";
+  ctx.beginPath();ctx.arc(c.x-3,y-3,3,0,7);ctx.fill();
+ }
+
+ // Gracze
+ for(const p of players){
+  if(!p.alive)continue;
+  let y=p.y-camera;
+  const skin=characters[selections[p.id]].skin;
+
+  if(skin){
+   drawAnimatedSkin(p,p.x,y);
+  }else{
+   ctx.shadowBlur=20;
+   ctx.shadowColor=p.color;
+   ctx.fillStyle=p.color;
+   round(
+   p.x-16*playerScale,
+   y-18*playerScale,
+   32*playerScale,
+   38*playerScale,
+   9*playerScale
+  );
+   ctx.shadowBlur=0;
+  }
+  ctx.fillStyle="#14203a";
+  ctx.beginPath();
+  ctx.arc(p.x-6,y-5,3,0,7);
+  ctx.arc(p.x+7,y-5,3,0,7);
+  ctx.fill();
+  ctx.fillStyle="#fff";
+  ctx.font="bold 12px Arial";
+  ctx.textAlign="center";
+  ctx.fillText("P"+(p.id+1),p.x,y-27);
+  
+  
+  // Wskaźnik skoków
+  const maxJumps=p.extraJump?3:2;
+
+  for(let i=0;i<maxJumps;i++){
+   ctx.fillStyle=i<p.jumps?"#64718a":p.color;
+   ctx.shadowBlur=i===2?10:0;
+   ctx.shadowColor="#00ffff";
+   ctx.fillRect(p.x-20+i*15,y+25,11,4);
+  }
+  ctx.shadowBlur=0;
+
+ }
+
+ // Efekty
+ for(const b of particles){
+  ctx.globalAlpha=b.life/25;
+  ctx.fillStyle=b.color;
+  ctx.fillRect(b.x,b.y,5,5);
+ }
+ ctx.globalAlpha=1;
+ 
+ // LATAJĄCE PUNKTY
+for(const f of floatingTexts){
+
+ const alpha=f.life/f.maxLife;
+ const y=f.y-camera;
+
+ ctx.save();
+ ctx.globalAlpha=alpha;
+ ctx.textAlign="center";
+
+ ctx.shadowBlur=15;
+ ctx.shadowColor=f.color;
+
+ ctx.fillStyle=f.color;
+ ctx.font="bold 25px Arial";
+ ctx.fillText(f.text,f.x,y);
+
+ ctx.shadowBlur=0;
+ ctx.fillStyle="#ffffff";
+ ctx.font="bold 11px Arial";
+ ctx.fillText(f.label,f.x,y+17);
+
+ ctx.restore();
+}
+
+ // Strefa przegranej
+ ctx.fillStyle="#ff315b";
+ ctx.globalAlpha=.16;
+ ctx.fillRect(0,H-30,W,30);
+ ctx.globalAlpha=1;
+ ctx.fillRect(0,H-30,W,3);
+
+ document.getElementById("score").textContent="PUNKTY: "+score;
+ document.getElementById("coins").textContent="🟡 "+coins;
+ document.getElementById("height").textContent=
+ Math.max(0,Math.floor(highest/10))+" m";
+ document.getElementById("lives").textContent=
+ players.map((p,i)=>"P"+(i+1)+" "+ "❤️".repeat(p.lives)+"🖤".repeat(3-p.lives)).join(" ");
+ document.getElementById("level").textContent="POZIOM "+level;
+}
+
+function finish(){
+ playing=false;
+ cancelAnimationFrame(animation);
+ let survivors=players.filter(p=>p.alive);
+ let winner=survivors.length?
+ "Wygrywa gracz "+(survivors.sort((a,b)=>a.lives-b.lives)[0].id+1):
+ "Wszyscy odpadli!";
+ let old=getData("skyBest");
+ newRecord=score>old;
+ if(newRecord)saveData("skyBest",score);
+ saveData("skyCoins",getData("skyCoins")+coins);
+ record=getData("skyBest");
+
+ document.getElementById("winner").textContent=
+ count===1?"Spróbuj pobić swój rekord!":winner;
+ document.getElementById("finalScore").textContent=
+ "Wynik: "+score+" punktów | Monety: "+coins+
+ " | Wysokość: "+Math.max(0,Math.floor(highest/10))+" m";
+ document.getElementById("newRecord").textContent=
+ newRecord?"🏆 NOWY REKORD!":"Najlepszy wynik: "+record;
+ document.getElementById("game").style.display="none";
+ document.getElementById("end").style.display="block";
+ updateRecords();
+}
+
+let paused=false;
+
+function pauseGame(){
+ if(!playing || paused)return;
+
+ paused=true;
+ keys={};
+
+ document.getElementById("pauseScreen").style.display="flex";
+ document.getElementById("pauseButton").textContent="▶ WZNÓW";
+}
+
+function resumeGame(){
+ if(!playing || !paused)return;
+
+ paused=false;
+ lastTime=0;
+ accumulator=0;
+
+ document.getElementById("pauseScreen").style.display="none";
+ document.getElementById("pauseButton").textContent="⏸ PAUZA";
+
+ cancelAnimationFrame(animation);
+ animation=requestAnimationFrame(loop);
+}
+
+function restartGame(){
+
+ cancelAnimationFrame(animation);
+ animation=null;
+
+ playing=false;
+ paused=false;
+ keys={};
+
+ lastTime=0;
+ accumulator=0;
+
+ document.getElementById("pauseScreen").style.display="none";
+
+ beginGame();
+}
+
+function loop(timestamp){
+
+ if(!playing || paused)return;
+
+ if(lastTime===0){
+  lastTime=timestamp;
+ }
+
+ let delta=timestamp-lastTime;
+
+ // Ochrona przed dużymi skokami czasu
+ delta=Math.min(delta,100);
+
+ lastTime=timestamp;
+ accumulator+=delta;
+
+ // Fizyka zawsze 60 razy na sekundę
+ while(accumulator>=STEP){
+
+  update();
+  accumulator-=STEP;
+
+  if(!playing || paused)return;
+ }
+
+ draw();
+
+ if(playing && !paused){
+  animation=requestAnimationFrame(loop);
+ }
+}
+
+
+// =================================
+// STEROWANIE KLAWIATURĄ I PILOTEM
+// =================================
+
+window.addEventListener("keydown",e=>{
+ let k=e.key.toLowerCase();
+
+ if(["arrowup","arrowleft","arrowright"," "].includes(k)){
+  e.preventDefault();
+ }
+
+ // SKOK PILOTEM SAMSUNG - OK
+ if(controlMode==="tvRemote" &&
+    ["enter"," ","select"].includes(k) &&
+    !keys["tvjump"] && playing) {
+
+   if(players[0]?.alive){
+    jump(players[0]);
+   }
+
+   keys["tvjump"]=true;
+   return;
+ }
+
+ // Zwykły skok klawiaturą
+ if(!keys[k]&&playing){
+  players.forEach(p=>{
+   if(p.alive&&controls[p.id].jump===k){
+    jump(p);
+   }
+  });
+ }
+
+ keys[k]=true;
+});
+
+window.addEventListener("keyup",e=>{
+ let k=e.key.toLowerCase();
+
+ keys[k]=false;
+
+ if(["enter"," ","select"].includes(k)){
+  keys["tvjump"]=false;
+ }
+});
+
+window.addEventListener("blur",()=>{
+ keys={};
+});
+
+// =================================
+// SKOK DOTKNIĘCIEM EKRANU
+// =================================
+
+canvas.addEventListener("pointerdown",e=>{
+ if(!playing)return;
+
+ if(e.pointerType==="mouse" && controlMode==="pcMouse"){
+  return;
+ }
+
+ e.preventDefault();
+
+ if(players[0]&&players[0].alive){
+  jump(players[0]);
+ }
+});
+
+// =================================
+// STEROWANIE MYSZKĄ
+// =================================
+
+canvas.addEventListener("pointermove",e=>{
+ if(controlMode!=="pcMouse" ||
+    e.pointerType!=="mouse" ||
+    !playing) return;
+
+ const rect=canvas.getBoundingClientRect();
+ const x=(e.clientX-rect.left)/rect.width;
+
+ keys["a"]=x<0.45;
+ keys["d"]=x>0.55;
+});
+
+canvas.addEventListener("pointerleave",()=>{
+ if(controlMode==="pcMouse"){
+  keys["a"]=false;
+  keys["d"]=false;
+ }
+});
+
+// Kliknięcie myszką - skok
+canvas.addEventListener("click",e=>{
+ if(controlMode!=="pcMouse" || !playing)return;
+
+ if(players[0]&&players[0].alive){
+  jump(players[0]);
+ }
+});
+
+// =================================
+// PRZYCISKI TELEFONU
+// =================================
+
+const leftButton=document.getElementById("leftButton");
+const rightButton=document.getElementById("rightButton");
+
+function mobileHold(button,key){
+
+ if(!button)return;
+
+ button.addEventListener("pointerdown",e=>{
+  if(controlMode!=="phoneButtons")return;
+
+  e.preventDefault();
+  keys[key]=true;
+  button.setPointerCapture(e.pointerId);
+ });
+
+ function release(e){
+  e.preventDefault();
+  keys[key]=false;
+ }
+
+ button.addEventListener("pointerup",release);
+ button.addEventListener("pointercancel",release);
+
+ button.addEventListener("lostpointercapture",()=>{
+  keys[key]=false;
+ });
+}
+
+mobileHold(leftButton,"a");
+mobileHold(rightButton,"d");
+
+updateRecords();
+</script>
+</body>
+</html>
