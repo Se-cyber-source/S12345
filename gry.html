@@ -4684,17 +4684,20 @@ window.addEventListener("blur",()=>{
 // SKOK DOTKNIĘCIEM EKRANU
 // =================================
 
-canvas.addEventListener("pointerdown",e=>{
- if(!playing)return;
+const touchJumpModes = ["phoneButtons", "phoneTilt"]; // <- wpisz dokładną nazwę trybu przechylenia z reszty kodu
 
- // Skok dotykiem tylko na telefonie
- if(controlMode!=="phoneButtons")return;
- if(e.pointerType!=="touch")return;
+canvas.addEventListener("pointerdown", e => {
+ if (!playing) return;
+
+ // Skok dotykiem na telefonie (przyciski lub przechylenie)
+ if (!touchJumpModes.includes(controlMode)) return;
+ if (e.pointerType !== "touch") return;
 
  e.preventDefault();
 
- if(players[0]&&players[0].alive){
+ if (players[0] && players[0].alive) {
   jump(players[0]);
+  if (typeof sendRoomInput === "function") sendRoomInput();
  }
 });
 
